@@ -1,16 +1,14 @@
 using System;
-using System.IO;
+using System.Diagnostics;
 using Newtonsoft.Json;
 
 namespace FluentTB
 {
     internal static class DebugLog
     {
-        private const string LogPath = @"C:\Users\Kai\Documents\FluentTB\debug-964ba0.log";
-
+        [Conditional("FLUENTTB_AGENT_DIAGNOSTICS")]
         public static void Write(string location, string message, object data, string hypothesisId, string runId = "pre-fix")
         {
-            // #region agent log
             try
             {
                 string line = JsonConvert.SerializeObject(new
@@ -23,10 +21,9 @@ namespace FluentTB
                     runId,
                     timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
                 });
-                File.AppendAllText(LogPath, line + "\n");
+                TaskbarDiagnostics.Log(line);
             }
-            catch { }
-            // #endregion
+            catch (Exception ex) { Trace.WriteLine("FluentTB diagnostic serialization failed: " + ex); }
         }
     }
 }

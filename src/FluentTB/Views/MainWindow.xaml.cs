@@ -96,6 +96,7 @@ namespace FluentTB
         // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         public static MainWindow Current { get; private set; }
         public bool IsHosted { get; private set; }
+        private TaskbarWheelVolume wheelVolume;
         public MainWindow(bool hosted = false)
         {
             IsHosted = hosted;
@@ -108,10 +109,10 @@ namespace FluentTB
             int buildNumber = Convert.ToInt32(registryKey?.GetValue("CurrentBuild")?.ToString() ?? "0");
             isWindows11 = buildNumber >= 22000;
 
-            if (!isWindows11)
+            if (!PlatformCapabilities.Current.IsSupported)
             {
                 MessageBox.Show(
-                    "FluentTB supports Windows 11 only.",
+                    "FluentTB requires Windows 11 (x64/ARM64), or Windows 10 22H2 / LTSC 2021 (x64, experimental).",
                     "FluentTB",
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
@@ -288,6 +289,9 @@ namespace FluentTB
                 fillAltTabCheckBox.IsEnabled = false;
             }
 
+            powerSource = new PowerSource(Dispatcher);
+            powerSource.Changed += PowerSourceChanged;
+
             // Initial taskbar scan & apply
             taskbarDetails = Taskbar.GenerateTaskbarInfo();
             if (marginInput.Text != null && cornerRadiusInput.Text != null)
@@ -321,6 +325,8 @@ namespace FluentTB
             IntPtr handle = new WindowInteropHelper(this).Handle;
             _hwndSource = HwndSource.FromHwnd(handle);
             _hwndSource.AddHook(WndProc);
+            wheelVolume = new TaskbarWheelVolume(Dispatcher, interaction.AddLog);
+            wheelVolume.SetEnabled(activeSettings.TaskbarWheelVolumeEnabled, activeSettings.TaskbarAppWheelVolumeEnabled && AppWheelBridge.Adjust != null);
 
             // Win+F2 â€” toggle system tray visibility
             LocalPInvoke.RegisterHotKey(handle, 9000, (int)Types.KeyModifier.WinKey, 0x71);
@@ -396,7 +402,7 @@ namespace FluentTB
             if (!TryParseInputs(out int mt, out int ml, out int mb, out int mr, out int roundFactor))
                 return;
 
-            bool wasShapeEnabled = activeSettings.TaskbarShapeEnabled;
+            bool wasShapeEnabled = RuntimeSettings(activeSettings).TaskbarShapeEnabled;
 
             // 1. Arbeitskopie aus UI-Zustand zusammenbauen
             pendingSettings.CornerRadius      = roundFactor;
@@ -440,12 +446,14 @@ namespace FluentTB
             lock (TaskbarStateLock)
             {
                 activeSettings = CopySettings(pendingSettings);
-                appliedSettings = CopySettings(activeSettings);
+                appliedSettings = RuntimeSettings(activeSettings);
                 snapshot = taskbarDetails != null
                     ? new List<Types.Taskbar>(taskbarDetails)
                     : new List<Types.Taskbar>();
             }
 
+
+            wheelVolume?.SetEnabled(appliedSettings.TaskbarWheelVolumeEnabled, appliedSettings.TaskbarAppWheelVolumeEnabled && AppWheelBridge.Adjust != null);
 
             if (!appliedSettings.TaskbarShapeEnabled)
             {
@@ -485,18 +493,21 @@ namespace FluentTB
                     // rectangle that is reported during an alignment transition.
                     Types.Taskbar fresh = Taskbar.GetQuickTaskbarRects(
                         taskbar.TaskbarHwnd, taskbar.TrayHwnd, taskbar.AppListHwnd);
+                    Taskbar.PreserveContentOnReadFailure(taskbar, fresh);
                     taskbar.TaskbarRect = fresh.TaskbarRect;
                     taskbar.AppListRect = fresh.AppListRect;
                     taskbar.TrayRect = fresh.TrayRect;
                     taskbar.WidgetsRect = fresh.WidgetsRect;
                     taskbar.ScaleFactor = fresh.ScaleFactor;
 
-                    bool useDynamic = appliedSettings.IsDynamic &&
+                    taskbar.MonitorKey = MonitorCatalog.KeyForWindow(taskbar.TaskbarHwnd);
+                    var monitorSettings = PlatformCapabilities.Current.EffectiveSettings(MonitorShape.Resolve(appliedSettings, taskbar.MonitorKey));
+                    bool useDynamic = monitorSettings.IsDynamic &&
                                       Taskbar.CanUseDynamicTaskbar(taskbar);
                     if (!useDynamic)
-                        Taskbar.UpdateSimpleTaskbar(taskbar, appliedSettings, forceAccentReset: true);
-                    else if (!Taskbar.UpdateDynamicTaskbar(taskbar, appliedSettings, forceAccentReset: true))
-                        Taskbar.UpdateSimpleTaskbar(taskbar, appliedSettings, forceAccentReset: true);
+                        Taskbar.UpdateSimpleTaskbar(taskbar, monitorSettings, forceAccentReset: true);
+                    else if (!Taskbar.UpdateDynamicTaskbar(taskbar, monitorSettings, forceAccentReset: true))
+                        Taskbar.UpdateSimpleTaskbar(taskbar, monitorSettings, forceAccentReset: true);
                 }
 
                 SyncTaskbarShadows(snapshot, appliedSettings);
@@ -641,7 +652,8 @@ namespace FluentTB
         private void TaskbarThread_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
             CompleteShapeReset();
-            if (_workerRestartPending && activeSettings.TaskbarShapeEnabled && !shouldReallyDieNoReally)
+            if (recoveryPending && !shouldReallyDieNoReally) { CompleteTaskbarRecovery(); return; }
+            if (_workerRestartPending && RuntimeSettings(activeSettings).TaskbarShapeEnabled && !shouldReallyDieNoReally)
             {
                 _workerRestartPending = false;
                 var a = _pendingArgs;
@@ -667,6 +679,8 @@ namespace FluentTB
             }
 
             // Real shutdown
+            powerSource?.Dispose();
+            wheelVolume?.Dispose();
 
             try { taskbarThread.CancelAsync(); }
             catch (Exception ex) { interaction.AddLog(ex.Message); }
@@ -691,12 +705,13 @@ namespace FluentTB
 
             // Stop auto-hide manager (restores taskbar visibility)
             _autoHideMgr.Stop();
-            if (activeSettings.TaskbarShapeEnabled || _shapeResetPending) ResetAllTaskbarRegions();
+            if (RuntimeSettings(activeSettings).TaskbarShapeEnabled || _shapeResetPending) ResetAllTaskbarRegions();
             CloseTaskbarShadows();
 
             // Unsubscribe theme change events
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 
+            previewTimer?.Stop();
             interaction.AddLog("Exiting FluentTB.");
 
             if (!isAlreadyRunning)
@@ -1208,8 +1223,8 @@ namespace FluentTB
                 MarginRight       = 0,
                 IsDynamic         = false,
                 IsCentred         = false,
-                IsWindows11       = true,
-                ShowTray          = false,
+                IsWindows11       = PlatformCapabilities.Current.IsWindows11,
+                ShowTray          = true,
                 CompositionCompat = false,
                 IsNotFirstLaunch  = false,
                 FillOnMaximise    = true,
@@ -1225,36 +1240,7 @@ namespace FluentTB
         /// </summary>
         private static Types.Settings CopySettings(Types.Settings src)
         {
-            return new Types.Settings
-            {
-                TaskbarShapeEnabled = src.TaskbarShapeEnabled,
-                Version           = src.Version,
-                CornerRadius      = src.CornerRadius,
-                MarginBasic       = src.MarginBasic,
-                MarginBottom      = src.MarginBottom,
-                MarginLeft        = src.MarginLeft,
-                MarginRight       = src.MarginRight,
-                MarginTop         = src.MarginTop,
-                IsDynamic         = src.IsDynamic,
-                IsCentred         = src.IsCentred,
-                IsWindows11       = src.IsWindows11,
-                ShowTray          = src.ShowTray,
-                CompositionCompat = src.CompositionCompat,
-                IsNotFirstLaunch  = src.IsNotFirstLaunch,
-                FillOnMaximise    = src.FillOnMaximise,
-                FillOnTaskSwitch  = src.FillOnTaskSwitch,
-                ShowTrayOnHover   = src.ShowTrayOnHover,
-                ShowTaskbarShadow = src.ShowTaskbarShadow,
-                AutoHideMode      = src.AutoHideMode,
-                ShowWidgets       = src.ShowWidgets,
-                ShowClock         = src.ShowClock,
-                ShowSegmentsOnHover = src.ShowSegmentsOnHover,
-                MusicWidgetEnabled = src.MusicWidgetEnabled,
-                MusicWidgetShowArtist = src.MusicWidgetShowArtist,
-                MusicWidgetControls = src.MusicWidgetControls,
-                MusicWidgetHideWhenIdle = src.MusicWidgetHideWhenIdle,
-                MusicWidgetAllMonitors = src.MusicWidgetAllMonitors,
-            };
+            return src.Clone();
         }
 
         private void LogSettings()
@@ -1292,7 +1278,7 @@ namespace FluentTB
 
             foreach (Types.Taskbar taskbar in taskbars)
             {
-                if (!activeSettings.TaskbarShapeEnabled || !settings.ShowTaskbarShadow || taskbar.Ignored || taskbar.EffectiveRegion == null)
+                if (!RuntimeSettings(activeSettings).TaskbarShapeEnabled || !settings.ShowTaskbarShadow || taskbar.Ignored || taskbar.EffectiveRegion == null)
                 {
                     taskbar.TaskbarEffectWindow?.Close();
                     taskbar.TaskbarEffectWindow = null;

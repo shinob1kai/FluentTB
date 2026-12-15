@@ -12,6 +12,7 @@ namespace FluentTB
         public MainWindow mw;
         private int _infrequentCount = 0;
         private bool _nativeAutoHideActive;
+        private bool _cursorReadFailureLogged;
 
         public Background(MainWindow owner)
         {
@@ -92,10 +93,10 @@ namespace FluentTB
 
             lock (mw.TaskbarStateLock)
             {
-                if (mw.activeSettings == null || !mw.activeSettings.TaskbarShapeEnabled)
+                if (mw.activeSettings == null || !mw.RuntimeSettings(mw.activeSettings).TaskbarShapeEnabled)
                     return;
 
-                settings = mw.activeSettings.Clone();
+                settings = mw.RuntimeSettings(mw.activeSettings);
                 taskbars = CloneTaskbarList(mw.taskbarDetails);
 
                 shellDirty = mw.maximisedStateDirty;
@@ -129,9 +130,8 @@ namespace FluentTB
                 mw.interaction.AddLog("Windows native auto-hide was disabled; taskbar styling resumed.");
             }
 
-            bool showTrayBefore = settings.ShowTray;
             bool centredBefore = settings.IsCentred;
-            settings.IsCentred = Taskbar.CheckIfCentred();
+            settings.IsCentred = PlatformCapabilities.Current.IsWindows11 && Taskbar.CheckIfCentred();
             bool centredChanged = settings.IsCentred != centredBefore;
             bool anyChange = false;
 
@@ -142,9 +142,11 @@ namespace FluentTB
                 anyChange = true;
             }
 
+            var globalSettings = settings;
             for (int i = 0; i < taskbars.Count; i++)
             {
                 Types.Taskbar tb = taskbars[i];
+                settings = PlatformCapabilities.Current.EffectiveSettings(MonitorShape.Resolve(globalSettings, tb.MonitorKey));
 
                 if (tb.TaskbarHwnd == IntPtr.Zero || tb.AppListHwnd == IntPtr.Zero)
                 {
@@ -165,8 +167,19 @@ namespace FluentTB
                     continue;
                 }
 
+                Taskbar.PreserveContentOnReadFailure(tb, fresh);
                 bool wasIgnored = tb.Ignored;
                 bool geometryChanged = Taskbar.TaskbarRefreshRequired(tb, fresh, settings.IsDynamic);
+                if (tb.TaskbarRect.Left != fresh.TaskbarRect.Left || tb.TaskbarRect.Top != fresh.TaskbarRect.Top || shellDirty)
+                {
+                    string monitorKey = MonitorCatalog.KeyForWindow(tb.TaskbarHwnd);
+                    if (tb.MonitorKey != monitorKey)
+                    {
+                        tb.MonitorKey = monitorKey;
+                        settings = PlatformCapabilities.Current.EffectiveSettings(MonitorShape.Resolve(globalSettings, monitorKey));
+                        geometryChanged = true;
+                    }
+                }
 
                 // Only enumerate top-level windows when the fill state can have changed.
                 // When already filled and no shell/geometry event arrived, keep the
@@ -212,21 +225,21 @@ namespace FluentTB
                     anyChange = true;
                 }
 
-                if (settings.ShowTrayOnHover && tb.TrayRect.Left != 0)
+                if (settings.ShowTrayOnHover && Taskbar.HasTrayBounds(fresh))
                 {
-                    LocalPInvoke.GetCursorPos(out LocalPInvoke.POINT cursor);
-                    LocalPInvoke.RECT trayRect = tb.TrayRect;
-                    bool hovering = LocalPInvoke.PtInRect(ref trayRect, cursor);
-
-                    if (hovering && !settings.ShowTray)
+                    if (LocalPInvoke.GetCursorPos(out LocalPInvoke.POINT cursor))
                     {
-                        settings.ShowTray = true;
-                        tb.Ignored = true;
+                        _cursorReadFailureLogged = false;
+                        settings.ShowTray = ResolveTrayVisibility(settings, fresh, cursor);
                     }
-                    else if (!hovering && settings.ShowTray)
+                    else
                     {
-                        settings.ShowTray = false;
-                        tb.Ignored = true;
+                        settings.ShowTray = !tb.TrayHidden;
+                        if (!_cursorReadFailureLogged)
+                        {
+                            mw.interaction.AddLog("Unable to read the cursor position for tray hover.");
+                            _cursorReadFailureLogged = true;
+                        }
                     }
                 }
 
@@ -234,7 +247,10 @@ namespace FluentTB
                 // rectangle.  Treat the alignment transition itself as a redraw
                 // trigger, otherwise FluentTB can keep the old left-aligned region
                 // until a separate icon-layout change happens.
-                bool needsRedraw = geometryChanged || centredChanged || tb.Ignored || shellDirty || wasIgnored;
+                bool canDrawDynamic = settings.IsDynamic && Taskbar.CanUseDynamicTaskbar(fresh) &&
+                    (!settings.ShowTray || Taskbar.HasTrayBounds(fresh));
+                bool trayVisibilityChanged = canDrawDynamic && tb.TrayHidden == settings.ShowTray;
+                bool needsRedraw = geometryChanged || centredChanged || tb.Ignored || shellDirty || wasIgnored || trayVisibilityChanged;
                 if (!needsRedraw)
                 {
                     taskbars[i] = tb;
@@ -246,9 +262,13 @@ namespace FluentTB
                 tb.AppListRect = fresh.AppListRect;
                 tb.TrayRect = fresh.TrayRect;
                 tb.WidgetsRect = fresh.WidgetsRect;
+                tb.ClockRect = fresh.ClockRect;
+                tb.ClockHwnd = fresh.ClockHwnd;
                 tb.ScaleFactor = fresh.ScaleFactor;
 
-                int gap = fresh.TrayRect.Left - fresh.AppListRect.Right;
+                int gap = Taskbar.IsHorizontal(fresh)
+                    ? fresh.TrayRect.Left - fresh.AppListRect.Right
+                    : fresh.TrayRect.Top - fresh.AppListRect.Bottom;
                 bool useDynamic = settings.IsDynamic && Taskbar.CanUseDynamicTaskbar(tb);
 
                 // #region agent log
@@ -291,8 +311,8 @@ namespace FluentTB
                 anyChange = true;
             }
 
-            bool showTrayChanged = settings.ShowTray != showTrayBefore;
-            if (!anyChange && !showTrayChanged && !centredChanged)
+            settings = globalSettings;
+            if (!anyChange && !centredChanged)
                 return;
 
             mw.SyncTaskbarShadows(taskbars, settings);
@@ -302,12 +322,18 @@ namespace FluentTB
                 if (anyChange)
                     mw.taskbarDetails = taskbars;
 
-                if (showTrayChanged && mw.activeSettings != null)
-                    mw.activeSettings.ShowTray = settings.ShowTray;
-
                 if (centredChanged && mw.activeSettings != null)
                     mw.activeSettings.IsCentred = settings.IsCentred;
             }
+        }
+
+        internal static bool ResolveTrayVisibility(Types.Settings settings, Types.Taskbar taskbar, LocalPInvoke.POINT cursor)
+        {
+            if (!settings.ShowTrayOnHover || !Taskbar.HasTrayBounds(taskbar))
+                return settings.ShowTray;
+            var tray = taskbar.TrayRect;
+            return cursor.x >= tray.Left && cursor.x < tray.Right &&
+                   cursor.y >= tray.Top && cursor.y < tray.Bottom;
         }
 
         private static List<Types.Taskbar> CloneTaskbarList(IEnumerable<Types.Taskbar> source)
@@ -333,6 +359,7 @@ namespace FluentTB
 
             return new Types.Taskbar
             {
+                MonitorKey = taskbar.MonitorKey,
                 TaskbarHwnd = taskbar.TaskbarHwnd,
                 TrayHwnd = taskbar.TrayHwnd,
                 AppListHwnd = taskbar.AppListHwnd,

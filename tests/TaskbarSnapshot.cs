@@ -59,6 +59,18 @@ internal static class TaskbarSnapshot
                     }
                     return true;
                 }, IntPtr.Zero);
+                text.AppendLine("Read-only wheel hit samples:");
+                foreach (double fraction in new[] { 0.01, 0.05, 0.15, 0.19, 0.3, 0.5, 0.7, 0.85, 0.97 })
+                {
+                    var point = new System.Windows.Point(bar.TaskbarRect.Left + (bar.TaskbarRect.Right - bar.TaskbarRect.Left) * fraction,
+                        (bar.TaskbarRect.Top + bar.TaskbarRect.Bottom) / 2.0);
+                    var hit = AutomationElement.FromPoint(point).Current;
+                    var wheelType = typeof(Types).Assembly.GetType("FluentTB.TaskbarWheelVolume");
+                    var eligible = (IntPtr)wheelType.GetMethod("TaskbarAt", BindingFlags.Static | BindingFlags.NonPublic)
+                        .Invoke(null, new object[] { (int)point.X, (int)point.Y });
+                    text.AppendLine("HIT " + point + " bar=" + bar.TaskbarHwnd + " hit=" + eligible + " wheelEligible=" + (eligible != IntPtr.Zero) + " pid=" + hit.ProcessId + " " + hit.ControlType.ProgrammaticName +
+                        " id=" + hit.AutomationId + " class=" + hit.ClassName);
+                }
                 text.AppendLine("Accessibility descendants:");
                 var root = AutomationElement.FromHandle(bar.TaskbarHwnd);
                 IntPtr region = CreateRectRgn(0, 0, 0, 0);

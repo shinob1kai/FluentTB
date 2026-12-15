@@ -1,1 +1,16 @@
-FluentTB Version 2026.3.11.0
+FluentTB Version 2026.4.4.0
+Build Date: 2026-12-15
+
+2026.3.17.0 - Optional mouse wheel volume control on empty taskbar space; x64 and ARM64.
+2026.3.16.0 - Native ARM64 release packages.
+
+2026.3.19.0 - Fix mouse wheel taskbar detection on Windows 11, include app icons and exclude the Dev media widget.
+2026.3.20.0 - Experimental Windows 10 22H2/LTSC 2021 x64: basic shaping and notifications; no Dynamic mode. Live Windows 10 validation pending.
+
+2026.4.1.3 - Bugfix: shared shell flyouts no longer trigger taskbar fill; monitor-scoped task switch detection. New quarter/stage naming, Dev display suffix. Laptop validation pending.
+
+2026.4.2.1 - Alpha: per-monitor taskbar shape, reversible 15-second live preview.
+
+2026.4.3.1 - Alpha: optional battery-only taskbar profile; in-app diagnostics, installation inventory and taskbar reconnection.
+
+2026.4.4.0 - Public: updated settings interface, automatic taskbar settings and Dynamic mode read-failure handling.

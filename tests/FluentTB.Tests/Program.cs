@@ -22,6 +22,13 @@ namespace FluentTB.Tests
             }
             try
             {
+                var debugLog = typeof(SettingsStorage).Assembly.GetType("FluentTB.DebugLog", true);
+                var debugWrite = debugLog.GetMethod("Write", BindingFlags.Public | BindingFlags.Static);
+                var diagnosticSwitch = (System.Diagnostics.ConditionalAttribute)Attribute.GetCustomAttribute(debugWrite, typeof(System.Diagnostics.ConditionalAttribute));
+                Assert(diagnosticSwitch?.ConditionString == "FLUENTTB_AGENT_DIAGNOSTICS", "Verbose taskbar diagnostics are compile-time opt-in");
+                int diagnosticArgumentsEvaluated = 0;
+                DebugLog.Write("test", "test", ++diagnosticArgumentsEvaluated, "test");
+                Assert(diagnosticArgumentsEvaluated == 0, "Disabled diagnostics do not evaluate trace arguments");
                 // A completely fresh profile: no FluentTB directory or settings/log files.
                 string storageRoot = Path.Combine(Path.GetTempPath(), "FluentTB-first-run-" + Guid.NewGuid());
                 foreach (string profile in new[] { "Local", "Roaming" })
@@ -36,7 +43,7 @@ namespace FluentTB.Tests
                     var defaults = SettingsStorage.Initialize(config, log);
                     Assert(File.Exists(config) && File.Exists(log), "First startup creates both files and parent directory");
                     var saved = JsonConvert.DeserializeObject<Types.Settings>(File.ReadAllText(config));
-                    Assert(defaults != null && saved.MarginBasic == 3 && saved.CornerRadius == 7, "First-run defaults are persisted");
+                    Assert(defaults != null && saved.MarginBasic == 3 && saved.CornerRadius == 7 && saved.ShowTray, "First-run defaults preserve a visible tray");
                     const string existing = "{\"MarginBasic\":9,\"TaskbarShapeEnabled\":false,\"futureSetting\":true}";
                     File.WriteAllText(config, existing);
                     Assert(SettingsStorage.Initialize(config, log) == null && File.ReadAllText(config) == existing, "Existing settings remain byte-for-byte unchanged");
@@ -57,6 +64,24 @@ namespace FluentTB.Tests
                 Assert(FluentTB.Input.LockKeyNotification.IndicatorActive("Insert", false), "Insert press has active indicator without a toggle state");
                 Assert(!FluentTB.Input.LockKeyNotification.IndicatorActive("NumLock", false), "NumLock off");
                 Assert(FluentTB.Input.LockKeyNotification.IndicatorActive("NumLock", true), "NumLock on");
+                var fillPolicy = typeof(Types).Assembly.GetType("FluentTB.TaskbarFillPolicy");
+                var switcher = fillPolicy.GetMethod("IsTaskSwitcher", PrivateStatic);
+                var shellSurface = fillPolicy.GetMethod("IsShellSurface", PrivateStatic);
+                foreach (string title in new[] { "", "Quick Settings", "Control Center", "WLAN", "Volume Control" })
+                    Assert(!(bool)switcher.Invoke(null, new object[] { "XamlExplorerHostIslandWindow", title }), "Ordinary XAML flyout must not trigger fill");
+                foreach (string title in new[] { "Task Switching", "Task View" })
+                    Assert((bool)switcher.Invoke(null, new object[] { "XamlExplorerHostIslandWindow", title }), "Known task switcher still fills");
+                foreach (string cls in new[] { "XamlExplorerHostIslandWindow", "ControlCenterWindow", "ForegroundStaging", "TopLevelWindowForOverflowXamlIsland" })
+                    Assert((bool)shellSurface.Invoke(null, new object[] { cls }), "Transient shell surface excluded from maximized fill");
+                Assert(!(bool)shellSurface.Invoke(null, new object[] { "Notepad" }), "Ordinary app remains eligible for maximized fill");
+                Assert(!(bool)switcher.Invoke(null, new object[] { "Notepad", "Task Switching" }), "App title alone cannot trigger switching fill");
+                checks += MonitorPreviewTests.Run();
+                checks += DeferredSettingsSaveTests.Run();
+                checks += BatteryDiagnosticsTests.Run();
+                checks += PlatformTests.Run();
+                checks += VerticalDynamicTests.Run();
+                checks += TrayVisibilityTests.Run();
+                checks += ContentReadFailureTests.Run();
                 var assembly = typeof(Types).Assembly;
                 foreach (double dpi in new[] { 1.0, 1.5, 2.0 })
                 {
@@ -104,6 +129,8 @@ namespace FluentTB.Tests
                 }
                 var legacy = JsonConvert.DeserializeObject<Types.Settings>("{\"MarginBasic\":3,\"CornerRadius\":7,\"ShowWidgets\":false}");
                 Assert(legacy.MarginBasic == 3 && legacy.CornerRadius == 7 && !legacy.ShowWidgets && !legacy.MusicWidgetEnabled, "Legacy settings");
+                Assert(!legacy.TaskbarWheelVolumeEnabled, "Old settings keep wheel volume disabled");
+                legacy.TaskbarWheelVolumeEnabled = true;
                 Assert(legacy.TaskbarShapeEnabled, "Old settings retain taskbar shaping");
                 legacy.TaskbarShapeEnabled = false;
                 legacy.MusicWidgetEnabled = true;
@@ -114,7 +141,7 @@ namespace FluentTB.Tests
                     JsonConvert.DeserializeObject<Types.Settings>(JsonConvert.SerializeObject(legacy)) };
                 foreach (var copy in copies)
                     foreach (var property in typeof(Types.Settings).GetProperties())
-                        Assert(Equals(property.GetValue(copy), property.GetValue(legacy)), "Preserve " + property.Name);
+                        Assert(JsonConvert.SerializeObject(property.GetValue(copy)) == JsonConvert.SerializeObject(property.GetValue(legacy)), "Preserve " + property.Name);
                 var original = new Types.Taskbar { WidgetsRect = Rect(-1900, 970, -1748, 1018) };
                 var cloned = (Types.Taskbar)assembly.GetType("FluentTB.Background").GetMethod("CloneTaskbar", PrivateStatic).Invoke(null, new object[] { original });
                 Assert(cloned.WidgetsRect.Left == -1900 && cloned.WidgetsRect.Right == -1748, "Widget coordinates on secondary monitor");

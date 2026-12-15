@@ -138,10 +138,13 @@ namespace FluentTB
 
             foreach (Types.Taskbar taskbar in list)
             {
+                taskbar.MonitorKey = MonitorCatalog.KeyForWindow(taskbar.TaskbarHwnd);
                 var fresh = GetQuickTaskbarRects(taskbar.TaskbarHwnd, taskbar.TrayHwnd, taskbar.AppListHwnd);
                 taskbar.AppListRect = fresh.AppListRect;
                 taskbar.TrayRect = fresh.TrayRect;
                 taskbar.WidgetsRect = fresh.WidgetsRect;
+                taskbar.ClockRect = fresh.ClockRect;
+                taskbar.ClockHwnd = fresh.ClockHwnd;
             }
             return list;
         }
@@ -156,13 +159,17 @@ namespace FluentTB
             LocalPInvoke.GetWindowRect(taskbarHwnd, out LocalPInvoke.RECT tbRect);
             LocalPInvoke.GetWindowRect(trayHwnd,    out LocalPInvoke.RECT trayRect);
             LocalPInvoke.GetWindowRect(appListHwnd, out LocalPInvoke.RECT appRect);
+            IntPtr clockHwnd = LocalPInvoke.FindWindowExA(trayHwnd, IntPtr.Zero, "TrayClockWClass", null);
+            LocalPInvoke.GetWindowRect(clockHwnd, out LocalPInvoke.RECT clockRect);
             var widgetsRect = new LocalPInvoke.RECT();
-            if (LocalPInvoke.FindWindowExA(taskbarHwnd, IntPtr.Zero,
+            bool contentReadFailed = false;
+            if (PlatformCapabilities.Current.IsWindows11 && LocalPInvoke.FindWindowExA(taskbarHwnd, IntPtr.Zero,
                 "Windows.UI.Composition.DesktopWindowContentBridge", null) != IntPtr.Zero)
             {
                 var content = TaskbarContentReader.Read(taskbarHwnd, tbRect);
-                // Empty on failure: CanUseDynamicTaskbar chooses the full region.
-                // Never fall back to the misleading legacy MSTask* width here.
+                // A successful UI Automation query always includes the Start button.
+                contentReadFailed = content.Apps.Right <= content.Apps.Left ||
+                                    content.Apps.Bottom <= content.Apps.Top;
                 appRect = content.Apps;
                 trayRect = content.Tray;
                 widgetsRect = content.Widgets;
@@ -182,7 +189,10 @@ namespace FluentTB
                 TaskbarRect = tbRect,
                 TrayRect    = trayRect,
                 AppListRect = appRect,
+                ContentReadFailed = contentReadFailed,
                 WidgetsRect = widgetsRect,
+                ClockRect = clockRect,
+                ClockHwnd = clockHwnd,
                 ScaleFactor = (double)LocalPInvoke.GetDpiForWindow(taskbarHwnd) / 96.0
             };
         }
@@ -238,10 +248,14 @@ namespace FluentTB
             if (!LocalPInvoke.GetWindowRect(hwnd, out LocalPInvoke.RECT rect))
                 return true;
 
-            int width = rect.Right - rect.Left;
-            int height = rect.Bottom - rect.Top;
-            int taskbarHeight = Math.Max(1, state.TaskbarRect.Bottom - state.TaskbarRect.Top);
-            int fallbackWidth = Math.Max(1, state.Fallback.Right - state.Fallback.Left);
+            bool vertical = state.TaskbarRect.Bottom - state.TaskbarRect.Top > state.TaskbarRect.Right - state.TaskbarRect.Left;
+            var axisRect = vertical ? TaskbarAxis.Transpose(rect) : rect;
+            var axisTaskbar = vertical ? TaskbarAxis.Transpose(state.TaskbarRect) : state.TaskbarRect;
+            var axisFallback = vertical ? TaskbarAxis.Transpose(state.Fallback) : state.Fallback;
+            int width = axisRect.Right - axisRect.Left;
+            int height = axisRect.Bottom - axisRect.Top;
+            int taskbarHeight = Math.Max(1, axisTaskbar.Bottom - axisTaskbar.Top);
+            int fallbackWidth = Math.Max(1, axisFallback.Right - axisFallback.Left);
 
             if (width < 8 || height < 8)
                 return true;
@@ -255,7 +269,8 @@ namespace FluentTB
             if (height > taskbarHeight + 8)
                 return true;
 
-            if (rect.Right <= state.Fallback.Left || rect.Left >= state.Fallback.Right)
+            if (rect.Right <= state.Fallback.Left || rect.Left >= state.Fallback.Right ||
+                rect.Bottom <= state.Fallback.Top || rect.Top >= state.Fallback.Bottom)
                 return true;
 
             state.Found = true;
@@ -311,19 +326,35 @@ namespace FluentTB
             bool appChanged  = !RectsEqual(current.AppListRect, next.AppListRect);
             bool trayChanged = !RectsEqual(current.TrayRect,    next.TrayRect);
             bool widgetsChanged = !RectsEqual(current.WidgetsRect, next.WidgetsRect);
+            bool clockChanged = !RectsEqual(current.ClockRect, next.ClockRect) || current.ClockHwnd != next.ClockHwnd;
+            bool scaleChanged = current.ScaleFactor != next.ScaleFactor;
 
             return isDynamic
-                ? tbChanged || appChanged || trayChanged || widgetsChanged
-                : tbChanged;
+                ? tbChanged || appChanged || trayChanged || widgetsChanged || clockChanged || scaleChanged
+                : tbChanged || scaleChanged;
         }
 
         private static bool RectsEqual(LocalPInvoke.RECT a, LocalPInvoke.RECT b)
             => a.Left == b.Left && a.Top == b.Top &&
                a.Right == b.Right && a.Bottom == b.Bottom;
 
+        internal static void PreserveContentOnReadFailure(Types.Taskbar current, Types.Taskbar fresh)
+        {
+            if (current == null || fresh == null || !fresh.ContentReadFailed ||
+                current.TaskbarHwnd == IntPtr.Zero || current.TaskbarHwnd != fresh.TaskbarHwnd ||
+                current.AppListHwnd != fresh.AppListHwnd || current.TrayHwnd != fresh.TrayHwnd ||
+                current.ScaleFactor != fresh.ScaleFactor ||
+                !RectsEqual(current.TaskbarRect, fresh.TaskbarRect) ||
+                !HasContainedBounds(current.AppListRect, current.TaskbarRect))
+                return;
+
+            fresh.AppListRect = current.AppListRect;
+            fresh.TrayRect = current.TrayRect;
+            fresh.WidgetsRect = current.WidgetsRect;
+        }
+
         /// <summary>
-        /// Dynamic mode changes the horizontal extent of a taskbar and is therefore
-        /// only safe for a horizontal taskbar (top or bottom of a monitor).
+        /// Detect the taskbar axis from its actual window rectangle on each monitor.
         /// </summary>
         public static bool IsHorizontal(Types.Taskbar taskbar)
         {
@@ -342,8 +373,9 @@ namespace FluentTB
         /// </summary>
         public static bool CanUseDynamicTaskbar(Types.Taskbar taskbar)
         {
-            if (!IsHorizontal(taskbar))
+            if (!HasTaskbarBounds(taskbar))
                 return false;
+            taskbar = TaskbarAxis.Horizontal(taskbar);
 
             bool trayVisible = HasTrayBounds(taskbar);
             int gap = taskbar.TrayRect.Left - taskbar.AppListRect.Right;
@@ -358,7 +390,10 @@ namespace FluentTB
         {
             if (current == null || next == null) return false;
             if (current.TaskbarHwnd != next.TaskbarHwnd) return false;
-            if (!IsHorizontal(next)) return false;
+            if (!HasTaskbarBounds(next)) return false;
+            current = TaskbarAxis.Horizontal(current);
+            next = TaskbarAxis.Horizontal(next);
+            if (!HasContainedBounds(next.AppListRect, next.TaskbarRect)) return false;
 
             int newW    = next.AppListRect.Right - next.AppListRect.Left;
             int tbWidth = next.TaskbarRect.Right - next.TaskbarRect.Left;
@@ -374,7 +409,7 @@ namespace FluentTB
             // Explorer can transiently report an empty AppList while it is
             // rebuilding after startup or an alignment switch. Applying a region
             // from that empty rectangle causes the classic one-sided/stretched pill.
-            if (newW <= 20 * current.ScaleFactor) return false;
+            if (newW <= 20 * next.ScaleFactor) return false;
 
             // AppList must not fill the entire taskbar width (would be simple mode).
             // Allow up to 85% before treating it as simple — on a left-aligned taskbar
@@ -396,7 +431,10 @@ namespace FluentTB
         {
             IntPtr hwnd = taskbar.TaskbarHwnd;
 
-            LocalPInvoke.SetWindowRgn(hwnd, IntPtr.Zero, true);
+            if (LocalPInvoke.SetWindowRgn(hwnd, IntPtr.Zero, true) != 0)
+                taskbar.TrayHidden = false;
+            else
+                TaskbarDiagnostics.Log("Unable to reset the taskbar region.");
 
             // Pillar B-3: SWP_FRAMECHANGED â€” DWM Non-Client-Geometry-Cache leeren
             LocalPInvoke.SetWindowPos(hwnd, IntPtr.Zero, 0, 0, 0, 0,
@@ -437,7 +475,18 @@ namespace FluentTB
                 int cr     = Convert.ToInt32(snap.CornerRadius * sf);
 
                 IntPtr rgn = LocalPInvoke.CreateRoundRectRgn(left, top, right, bottom, cr, cr);
-                LocalPInvoke.SetWindowRgn(tb.TaskbarHwnd, rgn, true);
+                if (rgn == IntPtr.Zero)
+                {
+                    TaskbarDiagnostics.Log("Unable to create the simple taskbar region.");
+                    return false;
+                }
+                if (LocalPInvoke.SetWindowRgn(tb.TaskbarHwnd, rgn, true) == 0)
+                {
+                    LocalPInvoke.DeleteObject(rgn);
+                    TaskbarDiagnostics.Log("Unable to apply the simple taskbar region.");
+                    return false;
+                }
+                tb.TrayHidden = false;
                 tb.EffectiveRegion = new Types.EffectiveRegion
                 {
                     CornerRadius = cr,
@@ -472,9 +521,15 @@ namespace FluentTB
                                                    out double mainLeft, out double mainRight)
         {
             mainLeft = mainRight = 0;
-            if (tb == null || settings == null || !IsHorizontal(tb) ||
+            if (!HasTaskbarBounds(tb) || settings == null ||
                 tb.ScaleFactor <= 0 || double.IsNaN(tb.ScaleFactor) || double.IsInfinity(tb.ScaleFactor))
                 return false;
+
+            if (!IsHorizontal(tb))
+            {
+                tb = TaskbarAxis.Horizontal(tb);
+                settings = TaskbarAxis.VerticalSettings(settings);
+            }
 
             Types.Settings snap = SnapshotSettings(settings);
             double sf = tb.ScaleFactor;
@@ -498,149 +553,40 @@ namespace FluentTB
             // internal icon padding. An extra 48px would add an empty icon slot.
             mainLeft = snap.IsCentred ? Math.Max(marginLeft, appLeft - Math.Max(0, marginLeft)) : marginLeft;
             mainRight = Math.Min(maxRight, appRight + Math.Max(0, marginRight));
+            // A group touching the window edge is inset by the configured outer
+            // margin, including on vertical taskbars; this is not stale geometry.
             return mainRight > mainLeft && mainRight >= appRight &&
-                (!snap.IsCentred || mainLeft <= appLeft);
+                (!snap.IsCentred || mainLeft <= appLeft || mainLeft == marginLeft);
         }
 
-        private static bool HasTrayBounds(Types.Taskbar tb)
-        {
-            return tb.TrayRect.Right > tb.TrayRect.Left &&
-                tb.TrayRect.Bottom > tb.TrayRect.Top &&
-                tb.TrayRect.Left >= tb.TaskbarRect.Left && tb.TrayRect.Right <= tb.TaskbarRect.Right &&
-                tb.TrayRect.Top >= tb.TaskbarRect.Top && tb.TrayRect.Bottom <= tb.TaskbarRect.Bottom;
-        }
+        private static bool HasTaskbarBounds(Types.Taskbar tb) => tb != null &&
+            tb.TaskbarRect.Right > tb.TaskbarRect.Left && tb.TaskbarRect.Bottom > tb.TaskbarRect.Top &&
+            double.IsFinite(tb.ScaleFactor) && tb.ScaleFactor > 0;
+
+        private static bool HasContainedBounds(LocalPInvoke.RECT rect, LocalPInvoke.RECT outer) =>
+            rect.Right > rect.Left && rect.Bottom > rect.Top &&
+            rect.Left >= outer.Left && rect.Right <= outer.Right &&
+            rect.Top >= outer.Top && rect.Bottom <= outer.Bottom;
+
+        internal static bool HasTrayBounds(Types.Taskbar tb) => tb != null && HasContainedBounds(tb.TrayRect, tb.TaskbarRect);
 
         public static bool UpdateDynamicTaskbar(Types.Taskbar tb, Types.Settings s,
                                                 bool forceAccentReset = false)
         {
+            if (!PlatformCapabilities.Current.DynamicTaskbar)
+                return UpdateSimpleTaskbar(tb, PlatformCapabilities.Current.EffectiveSettings(s), forceAccentReset);
+            IntPtr region = IntPtr.Zero;
             try
             {
-                // Reject stale Explorer snapshots before any region arithmetic.
-                // The caller will use UpdateSimpleTaskbar as a safe fallback.
-                if (!CanUseDynamicTaskbar(tb))
-                    return false;
-
-                Types.Settings snap = SnapshotSettings(s);
-                double sf = tb.ScaleFactor;
-
-                double cr           = snap.CornerRadius * sf;
-                double marginTop    = snap.MarginTop    * sf;
-                double marginLeft   = snap.MarginLeft   * sf;
-                double marginRight  = snap.MarginRight  * sf;
-                double marginBottom = snap.MarginBottom * sf;
-
-                double tbW = tb.TaskbarRect.Right  - tb.TaskbarRect.Left;
-                double tbH = tb.TaskbarRect.Bottom - tb.TaskbarRect.Top;
-
-                // Convert tray rect to taskbar-window-relative coordinates
-                double trayRelLeft  = tb.TrayRect.Left  - tb.TaskbarRect.Left;
-                double trayRelRight = tb.TrayRect.Right - tb.TaskbarRect.Left;
-
-                // Taskbar-relative AppList coords
-                double appRelLeft = tb.AppListRect.Left - tb.TaskbarRect.Left;
-                double appRelRight = tb.AppListRect.Right - tb.TaskbarRect.Left;
-
-                double mainTop    = marginTop;
-                double mainBottom = tbH - marginBottom;
-                double mainLeft, mainRight;
-
-                if (!TryGetDynamicAppBounds(tb, snap, out mainLeft, out mainRight))
-                    return false;
-
-                // #region agent log
-                DebugLog.Write("Taskbar.cs:UpdateDynamicTaskbar", "dynamic geometry",
-                    new
-                    {
-                        snap.IsCentred,
-                        appRelLeft,
-                        appRelRight,
-                        mainLeft,
-                        mainRight,
-                        trayRelLeft,
-                        appPadding = Math.Max(0, marginRight),
-                        appListRight = tb.AppListRect.Right,
-                        taskbarRight = tb.TaskbarRect.Right
-                    },
-                    "B");
-                // #endregion
-
-                IntPtr mainRegion = LocalPInvoke.CreateRoundRectRgn(
-                    Convert.ToInt32(mainLeft),  Convert.ToInt32(mainTop),
-                    Convert.ToInt32(mainRight), Convert.ToInt32(mainBottom),
-                    Convert.ToInt32(cr),        Convert.ToInt32(cr));
-
-                IntPtr finalRegion = mainRegion;
-
-                if (snap.ShowTray && HasTrayBounds(tb))
-                {
-                    double trayPillLeft  = trayRelLeft  - sf;
-                    double trayPillRight = Math.Min(trayRelRight + marginRight, tbW - marginRight);
-
-                    IntPtr trayRegion = LocalPInvoke.CreateRoundRectRgn(
-                        Convert.ToInt32(trayPillLeft),  Convert.ToInt32(mainTop),
-                        Convert.ToInt32(trayPillRight), Convert.ToInt32(mainBottom),
-                        Convert.ToInt32(cr),            Convert.ToInt32(cr));
-
-                    IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
-                    LocalPInvoke.CombineRgn(combined, trayRegion, finalRegion, 2 /*RGN_OR*/);
-                    LocalPInvoke.DeleteObject(trayRegion);
-                    LocalPInvoke.DeleteObject(finalRegion);
-                    finalRegion = combined;
-                }
-                
-                if (snap.ShowClock && tb.ClockHwnd != IntPtr.Zero)
-                {
-                    double clockRelLeft = tb.ClockRect.Left - tb.TaskbarRect.Left;
-                    double clockRelRight = tb.ClockRect.Right - tb.TaskbarRect.Left;
-                    if (clockRelLeft > 1.0)
-                    {
-                        IntPtr clockRegion = LocalPInvoke.CreateRoundRectRgn(
-                            Convert.ToInt32(clockRelLeft - sf), Convert.ToInt32(mainTop),
-                            Convert.ToInt32(clockRelRight + marginRight), Convert.ToInt32(mainBottom),
-                            Convert.ToInt32(cr), Convert.ToInt32(cr));
-                            
-                        IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
-                        LocalPInvoke.CombineRgn(combined, clockRegion, finalRegion, 2 /*RGN_OR*/);
-                        LocalPInvoke.DeleteObject(clockRegion);
-                        LocalPInvoke.DeleteObject(finalRegion);
-                        finalRegion = combined;
-                    }
-                }
-                
-                if (snap.ShowWidgets && tb.WidgetsRect.Right > tb.WidgetsRect.Left &&
-                    tb.WidgetsRect.Bottom > tb.WidgetsRect.Top)
-                {
-                    double widgetsRelLeft = tb.WidgetsRect.Left - tb.TaskbarRect.Left;
-                    double widgetsRelRight = tb.WidgetsRect.Right - tb.TaskbarRect.Left;
-                    if (widgetsRelRight > 1.0)
-                    {
-                        IntPtr widgetsRegion = LocalPInvoke.CreateRoundRectRgn(
-                            Convert.ToInt32(Math.Max(marginLeft, widgetsRelLeft - Math.Max(0, marginLeft))), Convert.ToInt32(mainTop),
-                            Convert.ToInt32(Math.Min(tbW - marginRight, widgetsRelRight + Math.Max(0, marginRight))), Convert.ToInt32(mainBottom),
-                            Convert.ToInt32(cr), Convert.ToInt32(cr));
-                            
-                        IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
-                        LocalPInvoke.CombineRgn(combined, widgetsRegion, finalRegion, 2 /*RGN_OR*/);
-                        LocalPInvoke.DeleteObject(widgetsRegion);
-                        LocalPInvoke.DeleteObject(finalRegion);
-                        finalRegion = combined;
-                    }
-                }
-
-                ExternalTaskbarContent.Include(tb.TaskbarHwnd, tb.TaskbarRect, finalRegion);
-                LocalPInvoke.SetWindowRgn(tb.TaskbarHwnd, finalRegion, true);
-                tb.EffectiveRegion = new Types.EffectiveRegion
-                {
-                    CornerRadius = Convert.ToInt32(cr),
-                    Top = Convert.ToInt32(mainTop),
-                    Left = Convert.ToInt32(mainLeft),
-                    Width = Math.Max(0, Convert.ToInt32(mainRight - mainLeft)),
-                    Height = Math.Max(0, Convert.ToInt32(mainBottom - mainTop))
-                };
-
+                region = CreateDynamicTaskbarRegion(tb, s, out var effective);
+                if (region == IntPtr.Zero) return false;
+                ExternalTaskbarContent.Include(tb.TaskbarHwnd, tb.TaskbarRect, region);
+                if (LocalPInvoke.SetWindowRgn(tb.TaskbarHwnd, region, true) == 0) return false;
+                region = IntPtr.Zero; // Windows now owns the region.
+                tb.TrayHidden = !s.ShowTray;
+                tb.EffectiveRegion = effective;
                 StripBorderAndGhost(tb.TaskbarHwnd);
-                ForceRedraw(tb.TaskbarHwnd, snap, forceAccentReset);
-
+                ForceRedraw(tb.TaskbarHwnd, SnapshotSettings(s), forceAccentReset);
                 return true;
             }
             catch (Exception ex)
@@ -649,14 +595,155 @@ namespace FluentTB
                 TaskbarDiagnostics.Log($"UpdateDynamicTaskbar error: {ex.Message}");
                 return false;
             }
+            finally
+            {
+                if (region != IntPtr.Zero) LocalPInvoke.DeleteObject(region);
+            }
         }
 
-        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-        //  Pillar B-2: Strip DWM ghost border (Windows 11 only)
-        // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        // Builds a region without touching Explorer. Tests can inspect its actual
+        // GDI hit area, including gaps and rounded edges, on every taskbar side.
+        internal static IntPtr CreateDynamicTaskbarRegion(Types.Taskbar tb, Types.Settings s,
+                                                         out Types.EffectiveRegion effective)
+        {
+            effective = null;
+            if (s == null || !CanUseDynamicTaskbar(tb) || (s.ShowTray && !HasTrayBounds(tb)))
+                return IntPtr.Zero;
+            bool vertical = !IsHorizontal(tb);
+            if (vertical)
+            {
+                tb = TaskbarAxis.Horizontal(tb);
+                s = TaskbarAxis.VerticalSettings(s);
+            }
+            Types.Settings snap = SnapshotSettings(s);
+            double sf = tb.ScaleFactor;
+
+            double cr           = snap.CornerRadius * sf;
+            double marginTop    = snap.MarginTop    * sf;
+            double marginLeft   = snap.MarginLeft   * sf;
+            double marginRight  = snap.MarginRight  * sf;
+            double marginBottom = snap.MarginBottom * sf;
+
+            double tbW = tb.TaskbarRect.Right  - tb.TaskbarRect.Left;
+            double tbH = tb.TaskbarRect.Bottom - tb.TaskbarRect.Top;
+
+            // Convert tray rect to taskbar-window-relative coordinates
+            double trayRelLeft  = tb.TrayRect.Left  - tb.TaskbarRect.Left;
+            double trayRelRight = tb.TrayRect.Right - tb.TaskbarRect.Left;
+
+            // Taskbar-relative AppList coords
+            double appRelLeft = tb.AppListRect.Left - tb.TaskbarRect.Left;
+            double appRelRight = tb.AppListRect.Right - tb.TaskbarRect.Left;
+
+            double mainTop    = marginTop;
+            double mainBottom = tbH - marginBottom;
+            double mainLeft, mainRight;
+
+            if (!TryGetDynamicAppBounds(tb, snap, out mainLeft, out mainRight))
+                return IntPtr.Zero;
+
+            // #region agent log
+            DebugLog.Write("Taskbar.cs:UpdateDynamicTaskbar", "dynamic geometry",
+                new
+                {
+                    snap.IsCentred,
+                    appRelLeft,
+                    appRelRight,
+                    mainLeft,
+                    mainRight,
+                    trayRelLeft,
+                    appPadding = Math.Max(0, marginRight),
+                    appListRight = tb.AppListRect.Right,
+                    taskbarRight = tb.TaskbarRect.Right
+                },
+                "B");
+            // #endregion
+
+            if (mainBottom <= mainTop) return IntPtr.Zero;
+
+            IntPtr mainRegion = CreateDynamicRegion(vertical, 
+                Convert.ToInt32(mainLeft),  Convert.ToInt32(mainTop),
+                Convert.ToInt32(mainRight), Convert.ToInt32(mainBottom),
+                Convert.ToInt32(cr),        Convert.ToInt32(cr));
+
+            IntPtr finalRegion = mainRegion;
+
+            if (snap.ShowTray && HasTrayBounds(tb))
+            {
+                double trayPillLeft  = trayRelLeft  - sf;
+                double trayPillRight = Math.Min(trayRelRight + marginRight, tbW - marginRight);
+
+                IntPtr trayRegion = CreateDynamicRegion(vertical, 
+                    Convert.ToInt32(trayPillLeft),  Convert.ToInt32(mainTop),
+                    Convert.ToInt32(trayPillRight), Convert.ToInt32(mainBottom),
+                    Convert.ToInt32(cr),            Convert.ToInt32(cr));
+
+                IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
+                LocalPInvoke.CombineRgn(combined, trayRegion, finalRegion, 2 /*RGN_OR*/);
+                LocalPInvoke.DeleteObject(trayRegion);
+                LocalPInvoke.DeleteObject(finalRegion);
+                finalRegion = combined;
+            }
+            
+            if (snap.ShowClock && tb.ClockHwnd != IntPtr.Zero && HasContainedBounds(tb.ClockRect, tb.TaskbarRect))
+            {
+                double clockRelLeft = tb.ClockRect.Left - tb.TaskbarRect.Left;
+                double clockRelRight = tb.ClockRect.Right - tb.TaskbarRect.Left;
+                if (clockRelLeft > 1.0)
+                {
+                    IntPtr clockRegion = CreateDynamicRegion(vertical, 
+                        Convert.ToInt32(clockRelLeft - sf), Convert.ToInt32(mainTop),
+                        Convert.ToInt32(clockRelRight + marginRight), Convert.ToInt32(mainBottom),
+                        Convert.ToInt32(cr), Convert.ToInt32(cr));
+                        
+                    IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
+                    LocalPInvoke.CombineRgn(combined, clockRegion, finalRegion, 2 /*RGN_OR*/);
+                    LocalPInvoke.DeleteObject(clockRegion);
+                    LocalPInvoke.DeleteObject(finalRegion);
+                    finalRegion = combined;
+                }
+            }
+            
+            if (snap.ShowWidgets && HasContainedBounds(tb.WidgetsRect, tb.TaskbarRect))
+            {
+                double widgetsRelLeft = tb.WidgetsRect.Left - tb.TaskbarRect.Left;
+                double widgetsRelRight = tb.WidgetsRect.Right - tb.TaskbarRect.Left;
+                if (widgetsRelRight > 1.0)
+                {
+                    IntPtr widgetsRegion = CreateDynamicRegion(vertical, 
+                        Convert.ToInt32(Math.Max(marginLeft, widgetsRelLeft - Math.Max(0, marginLeft))), Convert.ToInt32(mainTop),
+                        Convert.ToInt32(Math.Min(tbW - marginRight, widgetsRelRight + Math.Max(0, marginRight))), Convert.ToInt32(mainBottom),
+                        Convert.ToInt32(cr), Convert.ToInt32(cr));
+                        
+                    IntPtr combined = LocalPInvoke.CreateRectRgn(0, 0, 0, 0);
+                    LocalPInvoke.CombineRgn(combined, widgetsRegion, finalRegion, 2 /*RGN_OR*/);
+                    LocalPInvoke.DeleteObject(widgetsRegion);
+                    LocalPInvoke.DeleteObject(finalRegion);
+                    finalRegion = combined;
+                }
+            }
+
+            var main = TaskbarAxis.WindowRect(Convert.ToInt32(mainLeft), Convert.ToInt32(mainTop),
+                Convert.ToInt32(mainRight), Convert.ToInt32(mainBottom), vertical);
+            effective = new Types.EffectiveRegion
+            {
+                CornerRadius = Convert.ToInt32(cr), Left = main.Left, Top = main.Top,
+                Width = main.Right - main.Left, Height = main.Bottom - main.Top
+            };
+            return finalRegion;
+        }
+
+        private static IntPtr CreateDynamicRegion(bool vertical, int left, int top, int right, int bottom,
+                                                   int cornerWidth, int cornerHeight)
+        {
+            var rect = TaskbarAxis.WindowRect(left, top, right, bottom, vertical);
+            return LocalPInvoke.CreateRoundRectRgn(rect.Left, rect.Top, rect.Right, rect.Bottom,
+                cornerWidth, cornerHeight);
+        }
 
         private static void StripBorderAndGhost(IntPtr hwnd)
         {
+            if (!PlatformCapabilities.Current.IsWindows11) return;
             // Strip WS_BORDER and WS_THICKFRAME
             uint style = LocalPInvoke.GetWindowLong(hwnd, LocalPInvoke.GWL_STYLE);
             style &= ~(LocalPInvoke.WS_BORDER | LocalPInvoke.WS_THICKFRAME);
@@ -705,21 +792,7 @@ namespace FluentTB
 
         public static bool TaskbarShouldBeFilled(IntPtr taskbarHwnd, Types.Settings settings)
         {
-            if (!settings.FillOnMaximise) return false;
-
-            // Windows 11: Task Switcher / Alt+Tab overlay
-            if (settings.FillOnTaskSwitch)
-            {
-                IntPtr topHwnd = LocalPInvoke.WindowFromPoint(
-                    new LocalPInvoke.POINT { x = 0, y = 0 });
-                var cls = new StringBuilder(1024);
-                try
-                {
-                    LocalPInvoke.GetClassName(topHwnd, cls, 1024);
-                    if (cls.ToString() == "XamlExplorerHostIslandWindow") return true;
-                }
-                catch { }
-            }
+            if (!settings.FillOnMaximise && !settings.FillOnTaskSwitch) return false;
 
             IntPtr taskbarMonitor = LocalPInvoke.MonitorFromWindow(taskbarHwnd, 2);
             foreach (IntPtr hwnd in Interaction.GetTopLevelWindows())
@@ -727,42 +800,25 @@ namespace FluentTB
                 if (!LocalPInvoke.IsWindowVisible(hwnd)) continue;
                 if (LocalPInvoke.MonitorFromWindow(hwnd, 2) != taskbarMonitor) continue;
 
-                // Fenster-Klasse lesen â€” Shell-, Desktop- und UWP-System-Fenster ausfiltern.
-                // "Progman"                  = Desktop-Worker-Fenster (immer sichtbar)
-                // "WorkerW"                  = Wallpaper-Container hinter dem Desktop
-                // "Shell_TrayWnd"            = primÃ¤re Taskleiste
-                // "Shell_SecondaryTrayWnd"   = sekundÃ¤re Taskleisten
-                // "Button"                   = Desktop-Show-Button (untere rechte Ecke)
-                // "ApplicationFrameWindow"   = UWP-App-Container (Edge, Einstellungen etc.)
-                //                             Das Container-Fenster meldet sich als
-                //                             maximiert, auch wenn die UWP-App selbst
-                //                             nur im Vordergrund ist â†’ false-positive Fill.
-                // "Windows.UI.Core.CoreWindow" = direktes UWP-Rendering-Fenster (StartmenÃ¼,
-                //                             Action Center, sonstige Overlays). Kann als
-                //                             maximiert erscheinen, sollte nie Fill auslÃ¶sen.
-                // "ForegroundStaging"        = Shell-internes Staging-Fenster wÃ¤hrend
-                //                             Fenster-ÃœbergÃ¤ngen â€” kurzzeitig sichtbar,
-                //                             triggert sonst fÃ¤lschlicherweise einen Fill.
                 var wcls = new StringBuilder(256);
-                try { LocalPInvoke.GetClassName(hwnd, wcls, 256); } catch { continue; }
-                string wclsStr = wcls.ToString();
-                if (wclsStr == "Progman"                    ||
-                    wclsStr == "WorkerW"                    ||
-                    wclsStr == "Shell_TrayWnd"              ||
-                    wclsStr == "Shell_SecondaryTrayWnd"     ||
-                    wclsStr == "Button"                     ||
-                    wclsStr == "ApplicationFrameWindow"     ||  // UWP-Container (false positive)
-                    wclsStr == "Windows.UI.Core.CoreWindow" ||  // UWP-Rendering / StartmenÃ¼
-                    wclsStr == "ForegroundStaging")             // Shell-Ãœbergangs-Fenster
-                    continue;
+                if (LocalPInvoke.GetClassName(hwnd, wcls, 256) == 0) continue;
+                string windowClass = wcls.ToString();
+                var title = new StringBuilder(256);
+                LocalPInvoke.GetWindowText(hwnd, title, 256);
 
                 LocalPInvoke.DwmGetWindowAttribute(hwnd,
                     LocalPInvoke.DWMWINDOWATTRIBUTE.Cloaked,
                     out bool cloaked, sizeof(bool));
                 if (cloaked) continue;
+                // XAML host classes are shared by task switching and ordinary shell
+                // flyouts. An unidentified host must never trigger a full-bar reset.
+                if (settings.FillOnTaskSwitch && TaskbarFillPolicy.IsTaskSwitcher(windowClass, title.ToString()))
+                    return true;
+                if (!settings.FillOnMaximise || TaskbarFillPolicy.IsShellSurface(windowClass)) continue;
+
 
                 var placement = LocalPInvoke.WINDOWPLACEMENT.Default;
-                LocalPInvoke.GetWindowPlacement(hwnd, ref placement);
+                if (!LocalPInvoke.GetWindowPlacement(hwnd, ref placement)) continue;
                 if (placement.ShowCmd == LocalPInvoke.ShowWindowCommands.ShowMaximized)
                     return true;
             }

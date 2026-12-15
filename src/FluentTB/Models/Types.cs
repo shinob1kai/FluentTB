@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace FluentTB
 {
@@ -6,12 +8,14 @@ namespace FluentTB
     {
         public class Taskbar
         {
+            public string MonitorKey { get; set; }
             public IntPtr TaskbarHwnd   { get; set; } // Handle to the taskbar window
             public IntPtr TrayHwnd      { get; set; } // Handle to the tray notification area
             public IntPtr AppListHwnd   { get; set; } // Handle to the open/pinned-apps list
             public LocalPInvoke.RECT TaskbarRect  { get; set; } // Bounding box of the taskbar
             public LocalPInvoke.RECT TrayRect     { get; set; } // Bounding box of the tray (dynamic)
             public LocalPInvoke.RECT AppListRect  { get; set; } // Bounding box of the app list (dynamic)
+            internal bool ContentReadFailed { get; set; }
             public IntPtr RecoveryHrgn  { get; set; } // Recovery region; defaults to IntPtr.Zero
             public double ScaleFactor   { get; set; } // DPI scale factor of the taskbar's monitor
             public string TaskbarRes    { get; set; } // Taskbar resolution as a display string
@@ -28,7 +32,14 @@ namespace FluentTB
 
         public class Settings
         {
+            public bool BatteryProfileEnabled { get; set; }
+            public bool BatteryShapeEnabled { get; set; } = true;
+            public MonitorShape BatteryShape { get; set; }
+
+            public Dictionary<string, MonitorShape> MonitorShapes { get; set; } = new Dictionary<string, MonitorShape>();
+            public bool TaskbarAppWheelVolumeEnabled { get; set; }
             public bool TaskbarShapeEnabled { get; set; } = true;
+            public bool TaskbarWheelVolumeEnabled { get; set; }
             public int  Version           { get; set; }
             public int  CornerRadius      { get; set; }
             public int  MarginBasic       { get; set; }  // -384 = advanced/independent mode
@@ -57,19 +68,18 @@ namespace FluentTB
             public bool MusicWidgetHideWhenIdle { get; set; } = true;
             public bool MusicWidgetAllMonitors { get; set; } = true;
 
-            /// <summary>
-            /// Erstellt eine flache Wertkopie dieser Settings-Instanz.
-            /// Wird vom Background-Thread genutzt (Background.cs) um eine
-            /// thread-sichere Arbeitskopie zu erstellen, ohne die vom UI-Thread
-            /// gehaltene activeSettings-Instanz zu mutieren.
-            /// Alle Felder sind Value-Types (int, bool) — eine flache Kopie
-            /// ist hier vollständig äquivalent zu einer tiefen Kopie.
-            /// </summary>
+            // Worker/UI copies must not share mutable monitor profiles.
             public Settings Clone()
             {
                 return new Settings
                 {
+                    BatteryProfileEnabled = BatteryProfileEnabled,
+                    BatteryShapeEnabled = BatteryShapeEnabled,
+                    BatteryShape = BatteryShape?.Clone(),
+                    MonitorShapes = (MonitorShapes ?? new Dictionary<string, MonitorShape>()).Where(p => p.Value != null).ToDictionary(p => p.Key, p => p.Value.Clone()),
+                    TaskbarAppWheelVolumeEnabled = this.TaskbarAppWheelVolumeEnabled,
                     TaskbarShapeEnabled = this.TaskbarShapeEnabled,
+                    TaskbarWheelVolumeEnabled = this.TaskbarWheelVolumeEnabled,
                     Version           = this.Version,
                     CornerRadius      = this.CornerRadius,
                     MarginBasic       = this.MarginBasic,

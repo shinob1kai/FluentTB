@@ -32,6 +32,7 @@ namespace FluentTB
                 CornerRadius = 7,
                 MarginBasic = 3,
                 IsWindows11 = true,
+                ShowTray = true,
                 FillOnMaximise = true,
                 FillOnTaskSwitch = true
             };

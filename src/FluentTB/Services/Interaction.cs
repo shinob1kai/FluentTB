@@ -44,15 +44,24 @@ namespace FluentTB
 
         public void WriteJSON()
         {
+            // Unconfirmed previews must never replace the last saved configuration.
+            if (!mw.IsPreviewActive) TryWriteJSON(mw.SettingsToPersist);
+        }
+
+        public bool TryWriteJSON(Types.Settings settings)
+        {
             try
             {
                 SettingsStorage.EnsureParentDirectory(mw.configPath);
-                File.WriteAllText(mw.configPath,
-                    JsonConvert.SerializeObject(mw.activeSettings, Formatting.Indented));
+                string temporary = mw.configPath + ".tmp";
+                File.WriteAllText(temporary, JsonConvert.SerializeObject(settings, Formatting.Indented));
+                File.Move(temporary, mw.configPath, true);
+                return true;
             }
             catch (Exception ex)
             {
                 AddLog($"WriteJSON failed: {ex.Message}");
+                return false;
             }
         }
 

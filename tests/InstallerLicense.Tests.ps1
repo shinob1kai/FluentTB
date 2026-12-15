@@ -1,10 +1,11 @@
-param([string]$Version = '')
+param([string]$Version = '', [ValidateSet('x64','arm64')][string]$Architecture = 'x64')
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
 if (!$Version) { [xml]$props = Get-Content "$repo/Directory.Build.props"; $Version = $props.Project.PropertyGroup.Version }
 $edition = (Get-Content "$repo/edition.json" -Raw | ConvertFrom-Json).Edition
 $output = Join-Path (Split-Path $repo -Parent) "Outputs/$Version"
-$msi = Join-Path $output "FluentTB-$edition-$Version-x64.msi"
+$displayVersion = if ($edition -eq 'Dev') { "$Version-dev" } else { $Version }
+$msi = Join-Path $output "FluentTB-$edition-$displayVersion-$Architecture.msi"
 $installer = New-Object -ComObject WindowsInstaller.Installer
 $db = $installer.OpenDatabase([IO.Path]::GetFullPath($msi), 0)
 $view = $db.OpenView('SELECT `Text` FROM `Control` WHERE `Dialog_` = ''LicenseAgreementDlg'' AND `Control` = ''LicenseText''')

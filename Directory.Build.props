@@ -1,8 +1,9 @@
 <Project>
   <PropertyGroup>
-    <Version>2026.3.11.0</Version>
-    <AssemblyVersion>2026.3.11.0</AssemblyVersion>
-    <FileVersion>2026.3.11.0</FileVersion>
+    <Version>2026.4.4.0</Version>
+    <AssemblyVersion>2026.4.4.0</AssemblyVersion>
+    <FileVersion>2026.4.4.0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <InformationalVersion>2026.4.4.0</InformationalVersion>
   </PropertyGroup>
 </Project>

@@ -110,6 +110,9 @@ oder hinterlasse eine Rezension im Microsoft Store!</system:String>
     <system:String x:Key="GitHubRepoLink">GitHub-Repository</system:String>
     <system:String x:Key="CloseButton">Schließen</system:String>
     <system:String x:Key="AppLanguageTitle">App-Sprache</system:String>
+    <system:String x:Key="FtbLanguageHelp">Änderungen werden automatisch gespeichert. Starte FluentTB neu, um alle Texte zu aktualisieren.</system:String>
+    <system:String x:Key="FtbLanguageSaved">Sprache gespeichert. Starte FluentTB neu, um alle Texte zu aktualisieren.</system:String>
+    <system:String x:Key="FtbAboutLicenseFiles">LICENSE, licenses und THIRD_PARTY_NOTICES.md liegen der Anwendung bei.</system:String>
     <system:String x:Key="AppLanguageDescription" xml:space="preserve">Wenn deine Sprache nicht aufgelistet oder nicht vollständig ist, wird standardmäßig Englisch ausgewählt. 
 Du kannst helfen, die App zu übersetzen auf</system:String>
     <system:String x:Key="AppLanguageDescriptionLink">Weblate</system:String>
@@ -150,6 +153,9 @@ Du kannst helfen, die App zu übersetzen auf</system:String>
     <system:String x:Key="TrayIcon_ViewLogsOption">Protokolle anzeigen</system:String>
     <system:String x:Key="PixelsUnit">px</system:String>
     <system:String x:Key="HomeTitle">Startseite</system:String>
+    <system:String x:Key="FtbHomeQuickActions">Schnellzugriff</system:String>
+    <system:String x:Key="FtbHomeCheckUpdates">Nach Updates suchen</system:String>
+    <system:String x:Key="FtbHomeNotChecked">Noch nicht geprüft</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeTitle">Lautstärketasten ausschließen</system:String>
     <system:String x:Key="MediaFlyoutExcludeVolumeDescription">Beim Ändern der Lautstärke oder Stummschalten kein Flyout anzeigen</system:String>
     <system:String x:Key="SelectedMonitorTitle">Zielbildschirm für Flyout</system:String>
@@ -317,4 +323,32 @@ Du kannst helfen, die App zu übersetzen auf</system:String>
     <system:String x:Key="FtbVisualizerBefore">Vor dem Medieninhalt</system:String>
     <system:String x:Key="FtbVisualizerAfter">Nach dem Medieninhalt</system:String>
     <system:String x:Key="FtbSaved">Taskleisteneinstellungen gespeichert</system:String>
+    <system:String x:Key="FtbWheelVolume">Lautstärke per Mausrad</system:String>
+    <system:String x:Key="FtbWheelVolumeDescription">Über der Taskleiste einschließlich App-Symbolen scrollen, um die Systemlautstärke zu ändern.</system:String>
+    <system:String x:Key="FtbWindows10Preview">Windows 10: experimentelle Unterstützung. Dynamic Mode und Medienfunktionen sind hier nicht verfügbar.</system:String>
+    <system:String x:Key="FtbAllMonitors">Alle Bildschirme (Standard)</system:String>
+    <system:String x:Key="FtbMonitorScope">Taskleistenform auf diesem Bildschirm</system:String>
+    <system:String x:Key="FtbMonitorOverride">Eigene Formeinstellungen verwenden</system:String>
+    <system:String x:Key="FtbRefreshMonitors">Bildschirme aktualisieren</system:String>
+    <system:String x:Key="FtbMonitorDescription">Die Bildschirmauswahl gilt für Abstände, Rundungen und Dynamic Mode. Alle anderen Optionen gelten für alle Bildschirme.</system:String>
+    <system:String x:Key="FtbKeep">Behalten</system:String>
+    <system:String x:Key="FtbRevert">Zurücknehmen</system:String>
+    <system:String x:Key="FtbPrevious">Vorherige bestätigte Einstellungen</system:String>
+    <system:String x:Key="FtbPreviewActive">Vorschau: innerhalb von 15 Sekunden bestätigen, sonst wird zurückgesetzt.</system:String>
+    <system:String x:Key="FtbPreviewEnded">Vorschau beendet</system:String>
+    <system:String x:Key="FtbNoPrevious">Keine vorherigen Einstellungen vorhanden</system:String>
+    <system:String x:Key="FtbPreviewHelp">Änderungen werden sofort angezeigt. Behalten bestätigt sie; nach 15 Sekunden oder beim Verlassen dieser Seite werden unbestätigte Änderungen zurückgenommen.</system:String>
+    <system:String x:Key="FtbAppWheel">App-Lautstärke mit Umschalt + Mausrad</system:String>
+    <system:String x:Key="FtbAppWheelDescription">Umschalt halten und über einem App-Symbol scrollen: 2 % pro Schritt für diese App auf ihren Audioausgängen. Bei Browsern gilt das für den gesamten Browser. Andere Zusatztasten bleiben unbelegt.</system:String>
+    <system:String x:Key="FtbAppWheelUnavailable">Keine passende Audio-App. Wiedergabe starten; manche Taskleistensymbole lassen sich nicht sicher zuordnen.</system:String>
+    <system:String x:Key="FtbSaveFailed">Speichern fehlgeschlagen. Die Vorschau wird zurückgenommen.</system:String>
+    <system:String x:Key="FtbBatteryProfile">Akkuprofil</system:String>
+    <system:String x:Key="FtbBatteryProfileHelp">Eine Taskleistenform für alle Monitore im Akkubetrieb. Am Netz gelten normale Profile. Vorschau: 15 Sekunden; Behalten speichert.</system:String>
+    <system:String x:Key="FtbDiagnostics">Diagnose</system:String>
+    <system:String x:Key="FtbDiagnosticsHelp">Dateien und Taskleisten prüfen. Wiederherstellung verbindet FluentTB neu. Bericht vor dem Export prüfen; kein Upload.</system:String>
+    <system:String x:Key="FtbRefresh">Aktualisieren</system:String>
+    <system:String x:Key="FtbRecover">Taskleiste neu anbinden</system:String>
+    <system:String x:Key="FtbExportReport">Bericht exportieren</system:String>
+    <system:String x:Key="FtbAdaptiveWidget">Widget an freien Platz anpassen</system:String>
+    <system:String x:Key="FtbAdaptiveHelp">Text verkürzen, optionale Bedienelemente ausblenden, zuletzt nur das Cover zeigen. Bei mehr Platz automatisch wieder vergrößern.</system:String>
 </ResourceDictionary>

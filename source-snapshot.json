@@ -1,0 +1,658 @@
+{
+  "Version": "2026.4.4.0",
+  "Edition": "Public",
+  "Files": [
+    {
+      "Path": ".gitignore",
+      "SHA256": "B70D4F51A927B47C1E9C247BE17CE96FD1855A493684A71320BBA27C21C68A9E"
+    },
+    {
+      "Path": "Directory.Build.props",
+      "SHA256": "5AA9EA25B88922FA1322C304D7CC07647DA1F82622115B3BE890FB448899D6E3"
+    },
+    {
+      "Path": "docs/BUILDING.md",
+      "SHA256": "66A108A9CE88F96CD8534F905C3899AB11D9FDBE00FA800EFD7BB8D4D93EF93E"
+    },
+    {
+      "Path": "docs/Features-2026.4.2.1.md",
+      "SHA256": "D621BE2056A083287BE6A3AAFD3C2E8E98DEE9FF4AC7A8599F4C2B79C87489AC"
+    },
+    {
+      "Path": "docs/Features-2026.4.3.1.md",
+      "SHA256": "B6A9C270E7DED62A3566A6A1F80156273723745D9B89D571FE091E741BEAEF07"
+    },
+    {
+      "Path": "docs/Versioning.md",
+      "SHA256": "606C5DDD5A84ABBBC00425A29383E5D00644B14E42D60D0355700A42BFB524D7"
+    },
+    {
+      "Path": "docs/VERTICAL-TASKBAR.md",
+      "SHA256": "5DE736FABCD799E0712A17D4FFEBDF03CD949326FD10341164ACE700A5066B7A"
+    },
+    {
+      "Path": "docs/WHEEL-AND-BATTERY.md",
+      "SHA256": "B14F23DC12FC330AA8920B21E44E120292ADD2F534E5405668446394D4A858D3"
+    },
+    {
+      "Path": "docs/Windows10-preview.md",
+      "SHA256": "62D1667DB295B99A53786EB2AC84EFFDB54E8203DBDE7464CD47399F48EAFA53"
+    },
+    {
+      "Path": "edition.json",
+      "SHA256": "5D8B7C28A8BD00493C7633433DE5A25EDC29E49E06D168E6FD5AEC14ECC7933D"
+    },
+    {
+      "Path": "FluentTB.slnx",
+      "SHA256": "735D51A30EF98516DC562228E0245280742A51343DC125EF413D7434FC8200B4"
+    },
+    {
+      "Path": "LICENSE",
+      "SHA256": "230184F60BAE2FEAF244F10A8BAC053C8FF33A183BCC365B4D8B876D2B7F4809"
+    },
+    {
+      "Path": "licenses/FluentFlyout-GPL-3.0.txt",
+      "SHA256": "230184F60BAE2FEAF244F10A8BAC053C8FF33A183BCC365B4D8B876D2B7F4809"
+    },
+    {
+      "Path": "licenses/FluentTB-MIT.txt",
+      "SHA256": "872B7A6A5B9913984C7757506C2C30D5D36BD956CD70DD06C869249611B2A018"
+    },
+    {
+      "Path": "nuget.config",
+      "SHA256": "46C6FA10740E612CA2AA6A09F85990E5F2D4CBCF637ED31235975E9419D8A00E"
+    },
+    {
+      "Path": "README.md",
+      "SHA256": "3A2CF6CB49AD1474E9FEE4421AE5533AAC41E8A6CD3FA5FA2BC91909395B6FC0"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/app.manifest",
+      "SHA256": "F789A390DF90DD895CE76236F001873663462B17181562F1F54AC059F85670A6"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Pages/DiagnosticsPage.xaml",
+      "SHA256": "9CC7AE53D5A950A7B090ECBA007EE94924DE87DAF7805BE667D1E6DD7A34B258"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Pages/DiagnosticsPage.xaml.cs",
+      "SHA256": "165C096610AA646BE523B03362252BF8F111AB61E239DCFB2C30D238444A6EC7"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Pages/FluentTaskbarPage.xaml",
+      "SHA256": "B5CFF580E1AEDD67808E54D1E76E46AA10F6E2189F1683C4ED139C2AB89377BA"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Pages/FluentTaskbarPage.xaml.cs",
+      "SHA256": "DD21F582639F7F25C5869D1C6419FBBDD0C30FBA35DF9DEB9E07472CC500398F"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/FluentFlyoutHero-NoTitle.png",
+      "SHA256": "994B355ED99E2BDEF90A9C1E7F13D6F6F7840ABA509B60FDC2F4835BF02E21E4"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/FluentTBDemoFloatingTaskbar.png",
+      "SHA256": "1E5BF89CB796344F1B6E03E820FADA6D425D6D90EDEAB0A54798AC9DA6FDE500"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ar.xaml",
+      "SHA256": "4CDF87016D57BE863CBA44FD9E575F3908B62705DD7AD0CDF8E01ACE315001E4"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ca.xaml",
+      "SHA256": "41F75323699DD61F794DBB0FFB2EACD7740734D9D8B303EAF9D3448984A6AE61"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-cs.xaml",
+      "SHA256": "30CB316331A9190FB6FB0F78607B8074D61B1A17AF04F685DE773ACC4D3DE4E7"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-de.xaml",
+      "SHA256": "7CAE5A1FA0A525F3926269066B25F8CC84F5ECB4D3078646A2841CA6B94A2028"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-en-US.xaml",
+      "SHA256": "6E6D9D0B1764DFB6FE7DDC15AB6F4D9AFA75436D71D2E80749702DBD5B5D9253"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-es.xaml",
+      "SHA256": "97CAF90B32DED143B53BF67D1C43B78A5AC75C002C4A8ED290BE8DB239CA94AA"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-fi.xaml",
+      "SHA256": "F58EA01C996677063830DBCA297DD57A0734FE50524E1C935FEE7B7C80650312"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-fr.xaml",
+      "SHA256": "2715A7B4D61C16988D06E79D48F43CE4A3AA6BC11E168CB5EF39F85AB4C59C9A"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-he.xaml",
+      "SHA256": "FF23204101CA2C124AADEE7ACC86F1D2AEED35B6DFA68D2E6CE117FF23EFF595"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-hi.xaml",
+      "SHA256": "B08282176243DA3D8AFD286D419EF36ED418B1F1423C880385C6D654356958A2"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-hr.xaml",
+      "SHA256": "70ACBE4B2D45E1D62B62313C334673CE7A8C19B822A53B88101D3175655D71E1"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-hu.xaml",
+      "SHA256": "5103C03609163D493FBF74D33431109ACAC5B8158C526A33B17F7E89B303A1D3"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-id.xaml",
+      "SHA256": "9E20994D5AC9848D433B27EB131573BAD83C2FC2AF39D24A8A6FE0D14AB19B7E"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-it.xaml",
+      "SHA256": "FE18DA22949D69E5AA09D6C3E47F15DCF6D03657BB801C785900D1FAB073E0B2"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ja.xaml",
+      "SHA256": "5265F234CE68225FB58CF397716F13ABD47A745EAC3518A5522D1B9FD7FC9A56"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ko.xaml",
+      "SHA256": "DCEC21424691C306B24CF36171800360D89E31217FF341600AACDD1D31C7B3B9"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-nl.xaml",
+      "SHA256": "AB1DA93A1D268FCB264F1E9029617F1210BDAC21EEE882A3DB25C78198CF04A4"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-pl.xaml",
+      "SHA256": "892E3BCCF6702E2FF4A7762CCA0F21E8AF7312885A2D906F8CD50364F64FD239"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-pt-BR.xaml",
+      "SHA256": "DC1D6CFFFF6203C5E0DCDE9F686D472F078536FF05901D351B1143A3AA202DCC"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ru.xaml",
+      "SHA256": "07DFBB3E53F41A0B5ADF7683F6D3AEFE1158A0B97ED27CC64C0656798F4952B7"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-si.xaml",
+      "SHA256": "836BE263C6EB78E4E0043BCAFE56E2CEC0DBB11B00DD1E09A4672039EB09FBC6"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-sk.xaml",
+      "SHA256": "841698BB840BD4FE813F52E70080F70083C9627A51C354395120F6F63B8624F9"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-ta.xaml",
+      "SHA256": "D175C8E68D143DAD66E667AD6847DB42F8BD2C4A5E9A264519A7E56EAB3E2EE1"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-th.xaml",
+      "SHA256": "DB9F3E44247494B2CF26B87E235297596A5DF98CA1DAC9793CD9EE04DFB0EA73"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-tr.xaml",
+      "SHA256": "AF93E107303412BAA1BD11B46F8F7368F386C6B500E313CCD03EF3BAE5423512"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-uk.xaml",
+      "SHA256": "FA39A5509EFF39CE71E8647B88E89DA2A582CCE638ABDCF98AD970245758FACA"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-vi.xaml",
+      "SHA256": "79088C4ECE357BE8FB7A849C4A4DDD4A54B70D562E230BDA0F72B645C36822A9"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-zh-CN.xaml",
+      "SHA256": "F208E14E218ADA99EBC0FF8804E415488042E3FECC1AE93C015734FEDE633D5C"
+    },
+    {
+      "Path": "src/FluentTB.Desktop/Resources/Localization/Dictionary-zh-TW.xaml",
+      "SHA256": "8D6C13AE9B6A25B360C64D7B2A2356857BE333A81CC1AE47F7C6FDBB1FE212CD"
+    },
+    {
+      "Path": "src/FluentTB.Public/AboutPage.xaml",
+      "SHA256": "688A10139E82FC2F9088CA586517A1972C92051F94C5F7E1DF72836CD18729AF"
+    },
+    {
+      "Path": "src/FluentTB.Public/AboutPage.xaml.cs",
+      "SHA256": "CEA6DD5479F5900F0754E250F174E37F6ECF62BB26C4CEF3D430824888AE2146"
+    },
+    {
+      "Path": "src/FluentTB.Public/App.xaml",
+      "SHA256": "DD199C809C46E305BCDAF7F87AE50BEF8FB15528A9D9FD449A06B2AA75DDE943"
+    },
+    {
+      "Path": "src/FluentTB.Public/App.xaml.cs",
+      "SHA256": "87064E7EAFC280D7DE454B4B4A5EBF5CDF2CC7873E5BB71DC53CA34258190ED7"
+    },
+    {
+      "Path": "src/FluentTB.Public/DeferredSettingsSave.cs",
+      "SHA256": "209CD01DCBA8483A0C00BE4AA60E0B6CDED1A78AF207D5D6B9039D29B811988D"
+    },
+    {
+      "Path": "src/FluentTB.Public/FluentTB.Public.csproj",
+      "SHA256": "8DC8CDB4D7FD5F53B3B52A91974F667FA2368E2B04C5C5E40AA1C9E9314490CD"
+    },
+    {
+      "Path": "src/FluentTB.Public/GlobalUsings.cs",
+      "SHA256": "630C26AFD97290510824707E1A50801A7082FAFDCECD52D9EF6F7E16220968A3"
+    },
+    {
+      "Path": "src/FluentTB.Public/HomePage.xaml",
+      "SHA256": "570F6AE4C2CFC3DD460FF6BCE764BDA609D8F154A46A6F536B3AF1D215AB57F9"
+    },
+    {
+      "Path": "src/FluentTB.Public/HomePage.xaml.cs",
+      "SHA256": "4C874031E26753D03631EDE1B4A36C46217EEE47E3E8BF4C9F93D60B390E4394"
+    },
+    {
+      "Path": "src/FluentTB.Public/KeyboardHook.cs",
+      "SHA256": "96C8C4843928AB971F6F47D4386DE66CF317DBEEE1FC2403EF2298D8E0915F8D"
+    },
+    {
+      "Path": "src/FluentTB.Public/LockPage.xaml",
+      "SHA256": "C61F62D32749436CF130A6A56A89BBA3C689C88DCDEFF58BEC38D100B8137596"
+    },
+    {
+      "Path": "src/FluentTB.Public/LockPage.xaml.cs",
+      "SHA256": "EF6FAF6248C43D47709F7E25A72FC0E5FE23AC3EF00CF69D57B6F12CE79DE7F6"
+    },
+    {
+      "Path": "src/FluentTB.Public/LockWindow.xaml",
+      "SHA256": "1463AA0D42A1D79890CE35F905AAE7B4CDFEEF5FF52A2D7AFDC09FE35297A4A3"
+    },
+    {
+      "Path": "src/FluentTB.Public/LockWindow.xaml.cs",
+      "SHA256": "45F46D3D7E368E9426B89824686A120E8EBC347851832709221B070CE37058A5"
+    },
+    {
+      "Path": "src/FluentTB.Public/PreferencesPage.xaml",
+      "SHA256": "1D815EB249A81FC8EE1AB9303D4BCA73D0142C6B73B383B6BF214D83012E3FFC"
+    },
+    {
+      "Path": "src/FluentTB.Public/PreferencesPage.xaml.cs",
+      "SHA256": "64901781E533B2D7CDC33E24BC806F6A878FF3C2F13ED9E39B3909893303C4B0"
+    },
+    {
+      "Path": "src/FluentTB.Public/PublicSettings.cs",
+      "SHA256": "BC3A7D3D9185B446F5C2E3307F8E989CF316441F6917A2C74BE002C5E5E36DF3"
+    },
+    {
+      "Path": "src/FluentTB.Public/SettingsWindow.xaml",
+      "SHA256": "8BF39B59D72ABD30ED7A1F7B19ABD6FD5DDFB63877F2305CDCD9BF7C005C19C4"
+    },
+    {
+      "Path": "src/FluentTB.Public/SettingsWindow.xaml.cs",
+      "SHA256": "32434A84020470261D32A24C52996C24A0147FE08E34D9ED1C7E2B671DB51EBB"
+    },
+    {
+      "Path": "src/FluentTB.Public/TaskbarIntegration.cs",
+      "SHA256": "C3E43F23C948E5027A7DC1AB86E912F785F9816454614C6E8542CC8687C48A7E"
+    },
+    {
+      "Path": "src/FluentTB/app.manifest",
+      "SHA256": "221AD62919D0D81C51EA283B89A39C9B017A78CA7A52A97957E68497B5E7D06E"
+    },
+    {
+      "Path": "src/FluentTB/Create-MSIX-Package.ps1",
+      "SHA256": "E1E457D3FC43998F61DDFF68245E0EB8153639280E2FD4F918EE7DA77EF7B057"
+    },
+    {
+      "Path": "src/FluentTB/Diagnostics/DebugLog.cs",
+      "SHA256": "9DEFD17FCD26DA4DBA314D6B444BAC5A1ACEE565FA825FC2597EF026257894AF"
+    },
+    {
+      "Path": "src/FluentTB/Diagnostics/InstallationHealth.cs",
+      "SHA256": "CA23C22423948DF5EF64B40A23147D89AAFA7E91260EC67D18573EA34E448A08"
+    },
+    {
+      "Path": "src/FluentTB/Diagnostics/TaskbarDiagnostics.cs",
+      "SHA256": "DB496151AA1B1D6C9141F39F12FC615278680D7F89BF50D4AF40A0136E756912"
+    },
+    {
+      "Path": "src/FluentTB/FluentTB.csproj",
+      "SHA256": "F7E06863CFD0B43AD063EC6637BC923A096A3B7A3E9D8E6901320849DA7C86F8"
+    },
+    {
+      "Path": "src/FluentTB/FodyWeavers.xsd",
+      "SHA256": "A24B0566E764A5D1FFEC375067F0C0521CF7FE950E98BF9684C81C59DCA25A8D"
+    },
+    {
+      "Path": "src/FluentTB/Interop/AppBars.cs",
+      "SHA256": "FB92B6C935532C6D7FA62A5F8BA9EFF96CE551502385790CA7DC516BDF472335"
+    },
+    {
+      "Path": "src/FluentTB/Interop/IAppVisibility.cs",
+      "SHA256": "6C5BA083FA38408419C3107BEF17F0F1465BCF82AE288442EF766DA4EE73F4F1"
+    },
+    {
+      "Path": "src/FluentTB/Interop/LocalPInvoke.cs",
+      "SHA256": "9FA72C1AC26343B3F79836C837A38816383DAC68043056AA1BA505F5F30A717D"
+    },
+    {
+      "Path": "src/FluentTB/Interop/MonitorStuff.cs",
+      "SHA256": "25005DA7E974DD9326C2A3CB276E57CE9D28EC424CC8E5C5D01AC6CE82CDFC1E"
+    },
+    {
+      "Path": "src/FluentTB/Interop/NativeMethods.cs",
+      "SHA256": "A1E9341E4CD1CC91AFC9AA9D9B20AFC66DBC6E975D9375C37394EFE210965CB5"
+    },
+    {
+      "Path": "src/FluentTB/Models/BatteryShapeProfile.cs",
+      "SHA256": "DA4F65053BA131B991C90D99A4399047D3EAC15FADC0856113A29804F429A2DF"
+    },
+    {
+      "Path": "src/FluentTB/Models/MonitorShape.cs",
+      "SHA256": "417441821F52B38D264CB3F0539F9A5403E16BA08C78516F0ADBE435E1098569"
+    },
+    {
+      "Path": "src/FluentTB/Models/Types.cs",
+      "SHA256": "3E6F221795DF4CADB6EEF53946FB675C843B098AD330098AB5C3FEDB3CDC11E8"
+    },
+    {
+      "Path": "src/FluentTB/Properties/AssemblyInfo.cs",
+      "SHA256": "DE0705B3DB43AA7F69B280FA6E7034CA445EF8CFAA5D4CC5B920A11BBBE7D974"
+    },
+    {
+      "Path": "src/FluentTB/Properties/Platform.cs",
+      "SHA256": "48C844E972C7AB387DA1310F405B8C3E03CBE69B20A6ABC37F62A297931CC9CB"
+    },
+    {
+      "Path": "src/FluentTB/res/FluentTB.ico",
+      "SHA256": "E92DE42FF3190F4A7D8623B95CCA91F9607C2CD1F401AFA17CD99142A846A370"
+    },
+    {
+      "Path": "src/FluentTB/res/FluentTB.png",
+      "SHA256": "D944A8337720249562ABBC03F5827C15627FEB41E7DFC60CC13DA626C5294EC2"
+    },
+    {
+      "Path": "src/FluentTB/res/FluentTBSetup.ico",
+      "SHA256": "E92DE42FF3190F4A7D8623B95CCA91F9607C2CD1F401AFA17CD99142A846A370"
+    },
+    {
+      "Path": "src/FluentTB/res/HeadBanner.png",
+      "SHA256": "C5B85C613C535A75D1DC0D965E2DF6F839CC8FBB7B2DF3A90D50597727C3ED61"
+    },
+    {
+      "Path": "src/FluentTB/res/HeadBannerCan.png",
+      "SHA256": "96430A98938AC3E3534BEAE0B6AC4994E21BFA67B78FFBC67A63A63E9A2E0440"
+    },
+    {
+      "Path": "src/FluentTB/res/HeadBannerDev.png",
+      "SHA256": "F69A3D57848085A10EF101BEC703B9B48D270E039405205F435FDF65E3A9D0EC"
+    },
+    {
+      "Path": "src/FluentTB/res/SplashScreen.png",
+      "SHA256": "9AFFA4FFF7B1584950309E2A2BBD042E2508508EB563154177882F3DB8D5A774"
+    },
+    {
+      "Path": "src/FluentTB/res/Square150x150Logo.png",
+      "SHA256": "D944A8337720249562ABBC03F5827C15627FEB41E7DFC60CC13DA626C5294EC2"
+    },
+    {
+      "Path": "src/FluentTB/res/Square44x44Logo.png",
+      "SHA256": "FCDF76CA4E758AD5D6FB31C4733BAFB4AACA4B447943B4E0D7E278CC2F1128B7"
+    },
+    {
+      "Path": "src/FluentTB/res/StoreLogo.png",
+      "SHA256": "B12A2F9A0892620E08784695A6F5E95B87DE40855F5E98D7D2B328EB67B1393E"
+    },
+    {
+      "Path": "src/FluentTB/res/TrayDark.ico",
+      "SHA256": "0F429DF86A43D32F0A024A1A60A944CEB8351256BFD471CC6808E4CB7908748E"
+    },
+    {
+      "Path": "src/FluentTB/res/TrayDark.png",
+      "SHA256": "975FF880E1143611517E72B7DD8B5BC64578C1AB71AD9428F15F464BB957CF09"
+    },
+    {
+      "Path": "src/FluentTB/res/TrayLight.ico",
+      "SHA256": "86D7370E239C4507D2438F6DC6626803042B5543BEBCD4CECB1C025DC97437A9"
+    },
+    {
+      "Path": "src/FluentTB/res/TrayLight.png",
+      "SHA256": "14BE07781209DF3F2D5385845456ECFB4E13BBC3BFA679CC84A00F9F98F983DE"
+    },
+    {
+      "Path": "src/FluentTB/res/Wide310x150Logo.png",
+      "SHA256": "DDC0EBBF88DE4AFBB74AB3E67CA672EE9AC16B79DB7AADB89C832E31586D6545"
+    },
+    {
+      "Path": "src/FluentTB/Services/Interaction.cs",
+      "SHA256": "A1232D7BA9A086ADFC617C75EF9B6BD4810EE130FA4668A4A558275C15577804"
+    },
+    {
+      "Path": "src/FluentTB/Services/MonitorCatalog.cs",
+      "SHA256": "D3689F809D3068EA343D8FB410F280C3A64EE0F3AD3D79EA77D9092EC62BBA97"
+    },
+    {
+      "Path": "src/FluentTB/Services/PlatformCapabilities.cs",
+      "SHA256": "0660351E732B0FB573CB590137CB4DA449C0B58A479D4D54B2A08900BD4B4AB7"
+    },
+    {
+      "Path": "src/FluentTB/Services/PowerSource.cs",
+      "SHA256": "9F0C1F9B0A4EAC83A487C4604DF19211935086D07B44FD2A8A95660A157DA9B9"
+    },
+    {
+      "Path": "src/FluentTB/Services/SettingsPreview.cs",
+      "SHA256": "C3BE9FC00DBE84D3D841D506A8A9D1FD6F8425EA381955F6BB89329E9EFFAA0B"
+    },
+    {
+      "Path": "src/FluentTB/Services/SettingsStorage.cs",
+      "SHA256": "CF3C96795320ADFE021D8B55B6291FC99B736FC6578A8D0A20756472E4B75348"
+    },
+    {
+      "Path": "src/FluentTB/Sign-FluentTB.ps1",
+      "SHA256": "DC7C562F65D04F9D09BD61AB94C1CD69A0325481AD4CF83B5A2B97FE22737C5A"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/AppWheelBridge.cs",
+      "SHA256": "A59F6B2AD304E816E8FD834D9A8C79CA9369C2B6DC6C63944F48E0DA81EC8CAB"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/AutoHideManager.cs",
+      "SHA256": "E614D1B59A4166719DF8E239794D604050D7D0467A83CE007DC85E63449E0B52"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/Background.cs",
+      "SHA256": "B2099DAE6808E70D74426CB1BA70261537A64301B81817DAED0F5D447F38C927"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/ExternalTaskbarContent.cs",
+      "SHA256": "F2D0C45DC1F47E6D1B065E4FE281A20CB79D0372CEAEECC1023CE40D0E641857"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/Taskbar.cs",
+      "SHA256": "ABFAEE156A52EF684449C58AF91E85744CC30BB77125ECB4F22D77C77B799C58"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarAxis.cs",
+      "SHA256": "EBD8515A880B80EB61B324EAFFDD5007AEC037D815EA992296168A3EE246A517"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarContentReader.cs",
+      "SHA256": "4A1EC48EFBE8D2A63F674EE0A26586DF2A6F2EB6D08BBAA05358D4FA8F3FFC28"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarEffect.xaml",
+      "SHA256": "C816DF9288BA9747A9DBBC593BDFD508B882ABEEB2F8B4685445F99A7B42923C"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarEffect.xaml.cs",
+      "SHA256": "2474B9332889F2EDE4CB0C506BF97162C647D335CA89454D61261D0912C9928F"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarFillPolicy.cs",
+      "SHA256": "35EE902241C1D6216F4425449D5B4ACFB6F62635D4C6F24E718BA282091D7E65"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarWheelVolume.cs",
+      "SHA256": "F20767C5D5B2AEBD56A09AD5D76350E332D95E96CB52BBE4732A5B4B10202F8C"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/TaskbarWidgetShape.cs",
+      "SHA256": "7E0E1979494C9F09183F2C8F4BB122D9C227728177C54FF8329DEC52061CDFE3"
+    },
+    {
+      "Path": "src/FluentTB/Taskbar/WheelSteps.cs",
+      "SHA256": "CADDE568CE662CAD696200232ED2D846A31C69ADEEC43771A4C98532616B76A5"
+    },
+    {
+      "Path": "src/FluentTB/Views/AboutWindow.xaml",
+      "SHA256": "6097223A5F8A984C90655F4B2C373DC40025C5149DC2B760BE2B5CCD2788B120"
+    },
+    {
+      "Path": "src/FluentTB/Views/AboutWindow.xaml.cs",
+      "SHA256": "07AEFA4D62A03A7157F676DFF600312CB0B612CD354C8C0427852392773DA9A2"
+    },
+    {
+      "Path": "src/FluentTB/Views/Infobox.xaml",
+      "SHA256": "294BCA76F13537A44564D4C35C2200DF28AF76AF86AEC80CAE98FA7E81F536A9"
+    },
+    {
+      "Path": "src/FluentTB/Views/Infobox.xaml.cs",
+      "SHA256": "0DDDBEDEE7E2D1803D707D7524F117C848039058333419FA3A179BCC6BDC3BAC"
+    },
+    {
+      "Path": "src/FluentTB/Views/MainWindow.Diagnostics.cs",
+      "SHA256": "5F10CE6216193ECCADD2AF224A2FCCB08DB46D621B7AA9AE6907A71FA99532FE"
+    },
+    {
+      "Path": "src/FluentTB/Views/MainWindow.Hosting.cs",
+      "SHA256": "0C63284AEB4BCEE67BF524EF956809B70877EAE8C7ADAB194B15D1F6DAEABF82"
+    },
+    {
+      "Path": "src/FluentTB/Views/MainWindow.xaml",
+      "SHA256": "3CFB3FC8043A97DD82A496957F6DB38093B0EC2892E4E798DA50977372C7D03B"
+    },
+    {
+      "Path": "src/FluentTB/Views/MainWindow.xaml.cs",
+      "SHA256": "135AA969036617AAB3BD1FD8291AA9F4E25A8D96151E7C4AA8F4F45431A91086"
+    },
+    {
+      "Path": "src/Installer/AppxManifest.xml",
+      "SHA256": "27A34F85AC33E186B8F26E74266C26D2E22DE353CA8CA27B7E13BB5451DC45EA"
+    },
+    {
+      "Path": "src/Installer/Bootstrapper.iss",
+      "SHA256": "F991B94A39EDC7A5D30102E20C456882C7B13F45B68E4B653FF9CB7D57D362F0"
+    },
+    {
+      "Path": "src/Installer/Build-Editions.ps1",
+      "SHA256": "B355D79DC67EDCFB6C58A97220096FC31982CCD6CB4F06D0CB79B3F0E710F311"
+    },
+    {
+      "Path": "src/Installer/Build-Installer.ps1",
+      "SHA256": "47C861A6B64A76630F06FAF6E741FD03C28531FE0D3B4CEC4EC4E0A64626F315"
+    },
+    {
+      "Path": "src/Installer/Build-License.ps1",
+      "SHA256": "52D3DD1F565CA9C7E23B758586909BD5B4B6A42D1EDE1EFB10566071800AA1CB"
+    },
+    {
+      "Path": "src/Installer/Export-PublicSource.ps1",
+      "SHA256": "7BC688E226292E35A974E97B20BD22735C6CA0B3AC584B4CE9E09612EF2BD481"
+    },
+    {
+      "Path": "src/Installer/Export-ReleaseSource.ps1",
+      "SHA256": "09F516831705199346F4D61E827ABBB38CACD01386485437593BFF87B2F4544F"
+    },
+    {
+      "Path": "src/Shared/AppRelease.cs",
+      "SHA256": "A7481A2809F23FE525CF632F136EC637567AE9CF9B9F04B4984AE6D5AF989BA8"
+    },
+    {
+      "Path": "src/Shared/LockKeyNotification.cs",
+      "SHA256": "6A100298924E4E400DF894D50471E2A23C4183FA13AF97796538BC042DA4A2BD"
+    },
+    {
+      "Path": "tests/Architecture.Tests.ps1",
+      "SHA256": "8B2626D74BD213F3DBEE930AC46B15942574B3BF00AF37F8CA1ABB4B8672BA65"
+    },
+    {
+      "Path": "tests/FeatureLocalization.Tests.ps1",
+      "SHA256": "9013889BB12D873AE26FDD76C2101F1244501C9EB05E242872AE54419BD087C3"
+    },
+    {
+      "Path": "tests/FluentTB.PolicyTests/FluentTB.PolicyTests.csproj",
+      "SHA256": "BE2A3DFA61579E2883CC4AF00412C2CA5DE05055041CE4684A2D3AAC18E7EF5A"
+    },
+    {
+      "Path": "tests/FluentTB.PolicyTests/Program.cs",
+      "SHA256": "CB141D0F14DAD57ADA3D0D536B7C4773194D2EC9BAC2A1BA97394827CDFA523D"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/BatteryDiagnosticsTests.cs",
+      "SHA256": "BD7A694171592C8BB86ADE252C970BFE97413CA83CCAB0D767FD960DDBF7981D"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/ContentReadFailureTests.cs",
+      "SHA256": "3A0C993EDD1CC4E3AD41790400801E1D5A264EB929C6368FBF11E61A855A5336"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/DeferredSettingsSaveTests.cs",
+      "SHA256": "1975914D281DEE8F75B68FF51FD7E7F668D730475714BCC55CB169AA81362469"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/FluentTB.Tests.csproj",
+      "SHA256": "EF41DBADEADCDF4253D77BEA256F8D06CB88E1F1137DEE6118E213358276838F"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/MonitorPreviewTests.cs",
+      "SHA256": "BBF429AF06C554AD3E3B094FFABF1663655FF1941BE0FE43B4D4B52ACE476179"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/PlatformTests.cs",
+      "SHA256": "6FF818DB810EE7572138DC5FB7A309D5A44B1D4A68E7B8B10640F149312A68F8"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/Program.cs",
+      "SHA256": "F95F0C49782BB7B02D86C845409B5CAF67339AD8F2B93D81DD2081F77C219410"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/TrayVisibilityTests.cs",
+      "SHA256": "41E9D0F91A8891079BF49CDC151FA907A39E1CC2ADB51C8C0CCE13B6A052AC93"
+    },
+    {
+      "Path": "tests/FluentTB.Tests/VerticalDynamicTests.cs",
+      "SHA256": "EAE3CA58654082A4FF18354D2B50DDBB89E25C9C9AB3BB6C81EFC22A80C1BB52"
+    },
+    {
+      "Path": "tests/InstallerLicense.Tests.ps1",
+      "SHA256": "0894936BDDBCC8004BFE47ECE0EE14CA84AAF00A3C99F7148680EB95B59A2C7E"
+    },
+    {
+      "Path": "tests/Release.Tests.ps1",
+      "SHA256": "9E77AAE14FA90DC977D4D3113C29736FB1E72E63DC10A1EB145635AB25E83B53"
+    },
+    {
+      "Path": "tests/SourceArchive.Tests.ps1",
+      "SHA256": "DA52F09D14A0133DDF23A0DEE62EBCE0C433F45A88B28E301780545D29BA4EB9"
+    },
+    {
+      "Path": "tests/TaskbarSnapshot.cs",
+      "SHA256": "7BE1E71D60626F82135BD81D2D655F64C423A575840F90C5ED8A1A2713DD6A80"
+    },
+    {
+      "Path": "THIRD_PARTY_NOTICES.md",
+      "SHA256": "7E904E6882EAC6B9749E103A6541E023C91A85B6FEE5A3291879519DCA5B8E6F"
+    },
+    {
+      "Path": "tools/Export-Diagnostics.ps1",
+      "SHA256": "897046A66D0EC63175F0C818995E5A868CC411DFD1802D755B512CDA0CB94CFF"
+    },
+    {
+      "Path": "tools/Test-Installation.ps1",
+      "SHA256": "A11C7C597F9D53B62204AAE3579F120F149C20C58BDBF00866EA9924BB47BBDD"
+    },
+    {
+      "Path": "Update-Version.ps1",
+      "SHA256": "7799ABBAE152D5A873072B7E24835E173BFE72DD113B43148289C928B4E7BFDC"
+    },
+    {
+      "Path": "VERSION.txt",
+      "SHA256": "B93DD9B505670A67C7FB4357BBB779713A4DFB2EE4AA714EABCD767130595093"
+    }
+  ]
+}

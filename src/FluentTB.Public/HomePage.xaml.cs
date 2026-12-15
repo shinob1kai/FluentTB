@@ -7,18 +7,15 @@ public partial class HomePage : Page
     public HomePage()
     {
         InitializeComponent();
-        DataContext = App.Settings;
-        VersionTextBlock.Text = "v" + AppRelease.Version;
-        UpdateStatusText.Text = App.German ? "Nach Updates suchen" : "Check for updates";
-        LastCheckedText.Text = App.German ? "Noch nicht geprüft" : "Not checked yet";
+        UpdateStatusText.SetResourceReference(TextBlock.TextProperty, "FtbHomeNotChecked");
         Loaded += (_, _) => TaskbarStatusText.SetResourceReference(TextBlock.TextProperty, FluentTB.Integration.TaskbarIntegration.Engine.activeSettings.TaskbarShapeEnabled ? "Enabled" : "Disabled");
         Loaded += (_, _) => LockStatusText.SetResourceReference(TextBlock.TextProperty, App.Settings.Enabled ? "Enabled" : "Disabled");
     }
     private async void CheckForUpdates_Click(object sender, RoutedEventArgs e)
     {
         CheckButton.IsEnabled = false;
-        UpdateStatusText.Text = App.German ? "Wird geprüft …" : "Checking …";
-        try { UpdateStatusText.Text = await AppRelease.CheckAsync(App.German); LastCheckedText.Text = DateTime.Now.ToString("g"); }
+        UpdateStatusText.SetResourceReference(TextBlock.TextProperty, "CheckingForUpdates");
+        try { UpdateStatusText.Text = await AppRelease.CheckAsync(App.German); LastCheckedText.Text = string.Format((string)FindResource("LastChecked"), DateTime.Now.ToString("g")); }
         finally { CheckButton.IsEnabled = true; }
     }
     private void ViewUpdates_Click(object sender, RoutedEventArgs e) => AppRelease.OpenReleases();

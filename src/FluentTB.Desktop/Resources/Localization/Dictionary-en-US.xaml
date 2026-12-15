@@ -1,6 +1,9 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:System="clr-namespace:System;assembly=mscorlib">
     <System:String x:Key="TitleText">FluentTB Settings</System:String>
     <System:String x:Key="HomeTitle">Home</System:String>
+    <System:String x:Key="FtbHomeQuickActions">Quick access</System:String>
+    <System:String x:Key="FtbHomeCheckUpdates">Check for updates</System:String>
+    <System:String x:Key="FtbHomeNotChecked">Not checked yet</System:String>
     <System:String x:Key="Enabled">Enabled</System:String>
     <System:String x:Key="Disabled">Disabled</System:String>
     <System:String x:Key="Back">Back</System:String>
@@ -224,6 +227,9 @@ or leave a review on Microsoft Store!</System:String>
     <System:String x:Key="BuyMeCoffeeLink">Buy me a coffee</System:String>
     <System:String x:Key="CloseButton">Close</System:String>
     <System:String x:Key="AppLanguageTitle">App Language</System:String>
+    <System:String x:Key="FtbLanguageHelp">Changes are saved automatically. Restart FluentTB to update all text.</System:String>
+    <System:String x:Key="FtbLanguageSaved">Language saved. Restart FluentTB to update all text.</System:String>
+    <System:String x:Key="FtbAboutLicenseFiles">LICENSE, licenses and THIRD_PARTY_NOTICES.md are included with the application.</System:String>
     <System:String x:Key="AppLanguageDescription" xml:space="preserve">If your language is not listed or incomplete, it will default to English.
 You can help contribute translations on</System:String>
     <System:String x:Key="AppLanguageDescriptionLink">Weblate</System:String>
@@ -321,4 +327,32 @@ You can help contribute translations on</System:String>
     <System:String x:Key="FtbVisualizerBefore">Before media content</System:String>
     <System:String x:Key="FtbVisualizerAfter">After media content</System:String>
     <System:String x:Key="FtbSaved">Taskbar settings saved</System:String>
+    <System:String x:Key="FtbWheelVolume">Volume with the mouse wheel</System:String>
+    <System:String x:Key="FtbWheelVolumeDescription">Scroll over the taskbar, including app icons, to adjust system volume.</System:String>
+    <System:String x:Key="FtbWindows10Preview">Windows 10: experimental support. Dynamic mode and media features are unavailable here.</System:String>
+    <System:String x:Key="FtbAllMonitors">All monitors (defaults)</System:String>
+    <System:String x:Key="FtbMonitorScope">Taskbar shape on this display</System:String>
+    <System:String x:Key="FtbMonitorOverride">Use individual shape settings</System:String>
+    <System:String x:Key="FtbRefreshMonitors">Refresh displays</System:String>
+    <System:String x:Key="FtbMonitorDescription">The display selection applies to margins, corners and Dynamic mode. Other options apply to all displays.</System:String>
+    <System:String x:Key="FtbKeep">Keep</System:String>
+    <System:String x:Key="FtbRevert">Revert</System:String>
+    <System:String x:Key="FtbPrevious">Previous confirmed settings</System:String>
+    <System:String x:Key="FtbPreviewActive">Preview: keep within 15 seconds or changes will revert.</System:String>
+    <System:String x:Key="FtbPreviewEnded">Preview finished</System:String>
+    <System:String x:Key="FtbNoPrevious">No previous settings available</System:String>
+    <System:String x:Key="FtbPreviewHelp">Changes appear immediately. Keep confirms them; after 15 seconds or when leaving this page, unconfirmed changes revert.</System:String>
+    <System:String x:Key="FtbAppWheel">App volume with Shift + mouse wheel</System:String>
+    <System:String x:Key="FtbAppWheelDescription">Hold Shift and scroll over an app icon: 2% per notch for that app, across its audio outputs. Browser audio applies to the whole browser. Other modifiers do nothing.</System:String>
+    <System:String x:Key="FtbAppWheelUnavailable">No matching audio app. Start playback; some taskbar app identities cannot be resolved safely.</System:String>
+    <System:String x:Key="FtbSaveFailed">Unable to save. The preview will revert.</System:String>
+    <System:String x:Key="FtbBatteryProfile">Battery profile</System:String>
+    <System:String x:Key="FtbBatteryProfileHelp">One taskbar shape for all monitors on battery. AC restores normal profiles. Edits preview for 15 seconds; Keep saves.</System:String>
+    <System:String x:Key="FtbDiagnostics">Diagnostics</System:String>
+    <System:String x:Key="FtbDiagnosticsHelp">Check files and taskbars. Recovery reconnects FluentTB. Review the report before exporting; nothing is uploaded.</System:String>
+    <System:String x:Key="FtbRefresh">Refresh</System:String>
+    <System:String x:Key="FtbRecover">Reconnect taskbar</System:String>
+    <System:String x:Key="FtbExportReport">Export report</System:String>
+    <System:String x:Key="FtbAdaptiveWidget">Fit widget to free space</System:String>
+    <System:String x:Key="FtbAdaptiveHelp">Shorten text, hide optional controls, then show only the cover. Restore automatically when space returns.</System:String>
 </ResourceDictionary>

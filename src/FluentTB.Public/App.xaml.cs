@@ -17,6 +17,11 @@ public partial class App : Application
     internal static bool German => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
     protected override void OnStartup(StartupEventArgs e)
     {
+        if (!FluentTB.PlatformCapabilities.Current.IsSupported)
+        {
+            MessageBox.Show("Windows 11 (x64/ARM64) or Windows 10 22H2 / LTSC 2021 (x64, experimental) is required.", "FluentTB");
+            Shutdown(); return;
+        }
         base.OnStartup(e);
         // Shared with the private edition: never run two taskbar owners simultaneously.
         singleton = new Mutex(true, "FluentTB", out bool created);

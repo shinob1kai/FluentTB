@@ -1,5 +1,20 @@
 # FluentTB
 
+## Local Public version 2026.4.4.0
+
+Optional **battery-only taskbar profile**: use separate margins, rounding and Dynamic
+mode while unplugged, or switch shaping off on battery. Normal per-monitor settings
+return on AC power. Taskbar settings are saved and applied automatically.
+
+The **Diagnostics** page previews a technical report, checks installation files
+and can reconnect the taskbar engine without restarting Explorer. Export is local;
+no report is uploaded automatically.
+
+See [feature details and remaining device tests](docs/Features-2026.4.3.1.md).
+Version 2026.4.4.0 is a local version and has not yet been published.
+
+
+
 **Customize your Windows 11 taskbar with rounded corners, margins and dynamic segments — with optional lock-key notifications.**
 
 [![Version](https://img.shields.io/badge/version-2026.3.11.0-blue)](https://github.com/shinob1kai/FluentTB/releases/latest)
@@ -31,6 +46,7 @@ Download **FluentTB Public 2026.3.11.0** from [GitHub Releases](https://github.c
 | --- | --- |
 | [FluentTB-Public-2026.3.11.0-x64-Setup.exe](https://github.com/shinob1kai/FluentTB/releases/download/v2026.3.11.0/FluentTB-Public-2026.3.11.0-x64-Setup.exe) | Recommended EXE installer; launches the same MSI installation wizard. |
 | [FluentTB-Public-2026.3.11.0-x64.msi](https://github.com/shinob1kai/FluentTB/releases/download/v2026.3.11.0/FluentTB-Public-2026.3.11.0-x64.msi) | Direct Windows Installer package. |
+| [FluentTB-Public-2026.3.11.0-x64.msix](https://github.com/shinob1kai/FluentTB/releases/download/v2026.3.11.0/FluentTB-Public-2026.3.11.0-x64.msix) | **Unsigned packaging artifact**, requiring signing and publisher identity configuration before deployment. Use MSI/EXE for installation. |
 | [Exact build source ZIP](https://github.com/shinob1kai/FluentTB/releases/download/v2026.3.11.0/FluentTB-Public-2026.3.11.0-source.zip) | Archived source used to build the installers, including its hash manifest. |
 | [SHA256SUMS.txt](https://github.com/shinob1kai/FluentTB/releases/download/v2026.3.11.0/SHA256SUMS.txt) | Checksums for the installers and exact-source archive. |
 
@@ -55,19 +71,22 @@ This release targets **Windows 11 x64** and includes its .NET runtime. There is 
 
 The application creates its per-user settings directory automatically on first launch. Existing settings are retained during updates. A newer Public MSI upgrades the previous Public installation; Public and Dev use separate installer identities. Run only one edition at a time.
 
-## 📖 Usage
+## 📖 Usage for the current source version
+
+These instructions describe 2026.4.4.0. The older published download may still
+require an Apply button.
 
 ### Basic Margin Mode
 
 1. Open **Taskbar shape** in Settings and enable shaping.
 2. Adjust **Margin** and **Corner radius**.
-3. Click **Apply**.
+3. Changes are saved and applied automatically.
 
 ### Advanced Margin Mode
 
 1. Enable the advanced margin controls.
 2. Set top, bottom, left and right spacing individually.
-3. Click **Apply** and check the result on each monitor.
+3. Changes are saved and applied automatically; check the result on each monitor.
 
 ### Dynamic Mode
 
@@ -176,3 +195,43 @@ See [GitHub Releases](https://github.com/shinob1kai/FluentTB/releases) for publi
 - Dynamic taskbar geometry and translated settings.
 - Correct installer license text and versioned source snapshots.
 - **First-start fix:** create the AppData directory before opening configuration/log files; preserve existing settings and tolerate a locked log file.
+
+## Windows on ARM builds
+
+Use PowerShell 7 and the .NET 10 SDK:
+```powershell
+./src/Installer/Build-Editions.ps1 -Architecture arm64
+./tests/Release.Tests.ps1 -Architecture arm64
+```
+The default remains x64. Both architectures share one versioned source snapshot;
+artifact names and intermediate publish directories distinguish architectures.
+The ARM64 app and .NET/WPF runtime are native, self-contained ARM64. The Public
+EXE is an Inno bootstrapper permitted on ARM64 that launches the ARM64 MSI; the
+bootstrapper itself can use Windows emulation. Public MSIX declares arm64, not
+neutral, and is unsigned locally. Dev produces only a private MSI.
+MSI upgrade identity is retained for migration from an older x64 installation.
+Native PE payload, MSI platform, MSIX architecture, licenses and source hashes
+are checked. Running on an actual ARM64 device (including Explorer hooks,
+auto-hide, mixed DPI and, for Dev, audio capture) remains a required manual test.
+
+## Optional wheel volume control
+
+In **Taskbar shape**, enable **Volume with the mouse wheel** and click **Apply**.
+Scroll up/down over the visible taskbar, including app icons to change Windows system volume
+in Windows volume-key steps. This works independently of taskbar shaping.
+Clicks and modified wheel gestures retain their normal behavior; ordinary wheel
+input over Explorer taskbar buttons controls volume. Other applications are excluded. The Dev media widget keeps its own volume mode.
+The default is off for both new and existing profiles.
+
+The hook uses native HWND, process and clipping-region checks; it does not depend
+on UI Automation FromPoint, which can return the tray root for every XAML button.
+Only claimed wheel input is consumed. Desktop gaps, unrelated windows and the
+Dev media widget are excluded. No additional audio package is required.
+
+Validation and a manual test checklist: [wheel and battery checks](docs/WHEEL-AND-BATTERY.md).
+
+## Windows 10 preview
+
+Experimental x64 support for Windows 10 22H2 (19045) and LTSC 2021 (19044), without Dynamic mode or Dev media features. Windows 11 retains x64/ARM64 support. No live Windows 10 validation has been performed. See [scope and test checklist](docs/Windows10-preview.md).
+
+Version naming: `YEAR.QUARTER.VERSION.KIND` (`1` alpha, `2` beta, `3+` bugfix), with `-dev` for Dev displays/installers. See [version rules and flyout regression notes](docs/Versioning.md).

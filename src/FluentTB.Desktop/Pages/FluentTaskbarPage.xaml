@@ -3,53 +3,79 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
  Title="{DynamicResource FtbTaskbarTitle}" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
- <Page.Resources>
-  <Style TargetType="TextBlock">
-   <Setter Property="TextWrapping" Value="Wrap"/>
-  </Style>
- </Page.Resources>
- <StackPanel MaxWidth="1000" Margin="16">
-  <TextBlock Text="{DynamicResource FtbTaskbarTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12"/>
-  <Grid Margin="0,0,0,24">
-   <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-   <Image Source="/Resources/FluentTBDemoFloatingTaskbar.png" Width="164" Height="119" Stretch="Uniform" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"/>
-   <TextBlock Grid.Column="1" Text="{DynamicResource FtbTaskbarDescription}" Opacity="0.7" TextWrapping="Wrap" VerticalAlignment="Center"/>
-  </Grid>
-  <ui:CardControl x:Name="TaskbarEnabledCard" Tag="Indexable" Margin="0,0,0,16">
-   <ui:CardControl.Header><TextBlock Text="{DynamicResource FtbTaskbarTitle}"/></ui:CardControl.Header>
-   <ui:ToggleSwitch IsChecked="{Binding ShapeEnabled, Mode=TwoWay}"/>
-  </ui:CardControl>
-  <ui:CardControl x:Name="TaskbarMarginCard" Tag="Indexable" Margin="0,0,0,3">
-   <ui:CardControl.Header><TextBlock Text="{DynamicResource FtbMargin}"/></ui:CardControl.Header>
-   <ui:NumberBox x:Name="MarginBox" Value="{Binding MarginValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100" Width="130"/>
-  </ui:CardControl>
-  <ui:CardControl x:Name="TaskbarRadiusCard" Tag="Indexable" Margin="0,0,0,12">
-   <ui:CardControl.Header><TextBlock Text="{DynamicResource FtbRadius}"/></ui:CardControl.Header>
-   <ui:NumberBox x:Name="RadiusBox" Value="{Binding Radius, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100" Width="130"/>
-  </ui:CardControl>
-  <ui:CardExpander Margin="0,0,0,20">
-   <ui:CardExpander.Header><TextBlock Text="{DynamicResource FtbIndividual}"/></ui:CardExpander.Header>
-   <StackPanel>
-    <ui:ToggleSwitch Content="{DynamicResource FtbSeparate}" IsChecked="{Binding IndependentMargins, Mode=TwoWay}" Margin="0,0,0,16"/>
-    <UniformGrid Columns="2">
-     <StackPanel Margin="0,0,12,12"><TextBlock Text="{DynamicResource FtbTop}"/><ui:NumberBox Value="{Binding Settings.MarginTop, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
-     <StackPanel Margin="0,0,0,12"><TextBlock Text="{DynamicResource FtbBottom}"/><ui:NumberBox Value="{Binding Settings.MarginBottom, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
-     <StackPanel Margin="0,0,12,0"><TextBlock Text="{DynamicResource FtbLeft}"/><ui:NumberBox Value="{Binding Settings.MarginLeft, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
-     <StackPanel><TextBlock Text="{DynamicResource FtbRight}"/><ui:NumberBox Value="{Binding Settings.MarginRight, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
-    </UniformGrid>
-   </StackPanel>
-  </ui:CardExpander>
-  <ui:CardControl x:Name="TaskbarOption0Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbDynamic}"/><TextBlock Text="{DynamicResource FtbDynamicDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.IsDynamic, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption1Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbTray}"/><TextBlock Text="{DynamicResource FtbTrayDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.ShowTray, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption2Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbHover}"/><TextBlock Text="{DynamicResource FtbHoverDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.ShowTrayOnHover, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption3Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbWidgets}"/><TextBlock Text="{DynamicResource FtbWidgetsDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.ShowWidgets, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption4Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbMaximised}"/><TextBlock Text="{DynamicResource FtbMaximisedDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.FillOnMaximise, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption5Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbAltTab}"/><TextBlock Text="{DynamicResource FtbAltTabDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.FillOnTaskSwitch, Mode=TwoWay}"/></ui:CardControl>
-<ui:CardControl x:Name="TaskbarOption6Card" Tag="Indexable" Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbCompatibility}"/><TextBlock Text="{DynamicResource FtbCompatibilityDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.CompositionCompat, Mode=TwoWay}"/></ui:CardControl>
-  <WrapPanel Margin="0,22,0,0">
-   <ui:Button Appearance="Primary" Content="{DynamicResource FtbApply}" Click="Apply_Click"/>
-   <TextBlock x:Name="SaveStatus" VerticalAlignment="Center" Margin="16,0,0,0" TextWrapping="Wrap"/>
-  </WrapPanel>
-  <TextBlock Text="{DynamicResource FtbOtherPages}" Opacity="0.6" TextWrapping="Wrap" Margin="0,16,0,0"/>
- </StackPanel>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+  <StackPanel MaxWidth="1000" Margin="16" SourceUpdated="Settings_SourceUpdated">
+   <TextBlock Text="{DynamicResource FtbTaskbarTitle}" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12"/>
+   <TextBlock Text="{DynamicResource FtbWindows10Preview}" Visibility="{Binding Windows10NoticeVisibility}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="250"/></Grid.ColumnDefinitions>
+    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+     <TextBlock Text="FluentTB" FontSize="30" FontWeight="Bold" Opacity="0.75" HorizontalAlignment="Center"/>
+     <TextBlock Text="{DynamicResource FtbDynamicDescription}" TextWrapping="Wrap" Opacity="0.8" TextAlignment="Center" Margin="0,8,0,20"/>
+     <Border Height="34" CornerRadius="5" Background="{DynamicResource SystemAccentColorPrimaryBrush}" Margin="0,0,0,12"/>
+     <CheckBox IsChecked="{Binding ShapeEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,12,0,0">
+      <TextBlock Text="{DynamicResource FtbTaskbarTitle}" TextWrapping="Wrap"/>
+     </CheckBox>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+     <TextBlock Text="{DynamicResource FtbRadius}"/>
+     <Grid IsEnabled="{Binding CanEditShape}" Margin="0,4,0,12">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+      <Slider Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Radius, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+      <ui:NumberBox Grid.Column="1" Value="{Binding Radius, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100"/>
+     </Grid>
+     <StackPanel IsEnabled="{Binding CanEditShape}">
+      <CheckBox IsChecked="{Binding IndependentMargins, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,0,8">
+       <TextBlock Text="{DynamicResource FtbSeparate}" TextWrapping="Wrap"/>
+      </CheckBox>
+      <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+       <TextBlock Text="{DynamicResource FtbMargin}" VerticalAlignment="Center"/>
+       <ui:NumberBox Grid.Column="1" Value="{Binding MarginValue, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/>
+      </Grid>
+      <UniformGrid Columns="2" IsEnabled="{Binding IndependentMargins}">
+       <StackPanel Margin="0,0,6,6"><TextBlock Text="{DynamicResource FtbTop}"/><ui:NumberBox Value="{Binding Shape.MarginTop, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
+       <StackPanel Margin="6,0,0,6"><TextBlock Text="{DynamicResource FtbBottom}"/><ui:NumberBox Value="{Binding Shape.MarginBottom, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
+       <StackPanel Margin="0,0,6,6"><TextBlock Text="{DynamicResource FtbLeft}"/><ui:NumberBox Value="{Binding Shape.MarginLeft, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
+       <StackPanel Margin="6,0,0,6"><TextBlock Text="{DynamicResource FtbRight}"/><ui:NumberBox Value="{Binding Shape.MarginRight, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/></StackPanel>
+      </UniformGrid>
+     </StackPanel>
+     <CheckBox IsEnabled="{Binding DynamicSupported}" IsChecked="{Binding DynamicEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,6,0,4"><TextBlock Text="{DynamicResource FtbDynamic}" TextWrapping="Wrap"/></CheckBox>
+     <CheckBox IsEnabled="{Binding CanSetTrayVisibility}" IsChecked="{Binding Settings.ShowTray, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,4,0,4"><TextBlock Text="{DynamicResource FtbTray}" TextWrapping="Wrap"/></CheckBox>
+    </StackPanel>
+   </Grid>
+   <Separator Margin="0,12,0,12"/>
+   <WrapPanel>
+    <CheckBox IsEnabled="{Binding ShellDynamicSupported}" IsChecked="{Binding Settings.ShowWidgets, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,20,10"><TextBlock Text="{DynamicResource FtbWidgets}" TextWrapping="Wrap" MaxWidth="180"/></CheckBox>
+    <CheckBox IsEnabled="{Binding ShellDynamicSupported}" IsChecked="{Binding ShowTrayOnHover, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,20,10"><TextBlock Text="{DynamicResource FtbHover}" TextWrapping="Wrap" MaxWidth="180"/></CheckBox>
+    <CheckBox IsChecked="{Binding Settings.FillOnMaximise, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,20,10"><TextBlock Text="{DynamicResource FtbMaximised}" TextWrapping="Wrap" MaxWidth="180"/></CheckBox>
+    <CheckBox IsChecked="{Binding Settings.FillOnTaskSwitch, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,20,10"><TextBlock Text="{DynamicResource FtbAltTab}" TextWrapping="Wrap" MaxWidth="180"/></CheckBox>
+   </WrapPanel>
+   <TextBlock x:Name="SaveStatus" TextWrapping="Wrap" Margin="0,0,0,8"/>
+   <ui:CardExpander Margin="0,0,0,8">
+    <ui:CardExpander.Header><TextBlock Text="{DynamicResource FtbMonitorScope}"/></ui:CardExpander.Header>
+    <StackPanel>
+     <TextBlock Text="{DynamicResource FtbMonitorDescription}" TextWrapping="Wrap" Opacity="0.65" Margin="0,0,0,8"/>
+     <ComboBox x:Name="MonitorSelector" ItemsSource="{Binding Monitors}" SelectedItem="{Binding SelectedMonitor, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,0,8"/>
+     <ui:ToggleSwitch Content="{DynamicResource FtbMonitorOverride}" IsEnabled="{Binding IsSpecificMonitor}" IsChecked="{Binding UseMonitorOverride, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,0,0,8"/>
+     <ui:Button Content="{DynamicResource FtbRefreshMonitors}" Click="Refresh_Click"/>
+    </StackPanel>
+   </ui:CardExpander>
+   <ui:CardExpander Margin="0,0,0,8">
+    <ui:CardExpander.Header><TextBlock Text="{DynamicResource FtbBatteryProfile}"/></ui:CardExpander.Header>
+    <StackPanel>
+     <ui:ToggleSwitch Content="{DynamicResource FtbBatteryProfile}" IsChecked="{Binding BatteryProfileEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}"/>
+     <StackPanel IsEnabled="{Binding BatteryProfileEnabled}">
+      <ui:ToggleSwitch Content="{DynamicResource FtbTaskbarTitle}" IsChecked="{Binding Settings.BatteryShapeEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,12,0,12"/>
+      <TextBlock Text="{DynamicResource FtbMargin}"/>
+      <ui:NumberBox Value="{Binding Settings.BatteryShape.MarginBasic, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="-100" Maximum="100"/>
+      <TextBlock Text="{DynamicResource FtbRadius}" Margin="0,8,0,0"/>
+      <ui:NumberBox Value="{Binding Settings.BatteryShape.CornerRadius, Mode=TwoWay, NotifyOnSourceUpdated=True, UpdateSourceTrigger=PropertyChanged}" Minimum="0" Maximum="100"/>
+      <ui:ToggleSwitch Content="{DynamicResource FtbDynamic}" IsEnabled="{Binding ShellDynamicSupported}" IsChecked="{Binding Settings.BatteryShape.IsDynamic, Mode=TwoWay, NotifyOnSourceUpdated=True}" Margin="0,12,0,0"/>
+     </StackPanel>
+    </StackPanel>
+   </ui:CardExpander>
+   <ui:CardControl Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbCompatibility}"/><TextBlock Text="{DynamicResource FtbCompatibilityDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.CompositionCompat, Mode=TwoWay, NotifyOnSourceUpdated=True}"/></ui:CardControl>
+   <ui:CardControl Margin="0,0,0,3"><ui:CardControl.Header><StackPanel><TextBlock Text="{DynamicResource FtbWheelVolume}"/><TextBlock Text="{DynamicResource FtbWheelVolumeDescription}" Opacity="0.65" FontSize="12" TextWrapping="Wrap"/></StackPanel></ui:CardControl.Header><ui:ToggleSwitch IsChecked="{Binding Settings.TaskbarWheelVolumeEnabled, Mode=TwoWay, NotifyOnSourceUpdated=True}"/></ui:CardControl>
+  </StackPanel>
+ </ScrollViewer>
 </Page>

@@ -56,6 +56,17 @@ dotnet run --project tests/FluentTB.Tests/FluentTB.Tests.csproj
 
 Verify both taskbar alignments, mixed-DPI monitors, taskbar shaping off/on, tray access and lock-key notifications before publishing. Local packaging does not publish a release.
 
+When a Windows 11 UI Automation content read fails, the Public taskbar engine
+retains the last valid app, tray and widget geometry only if the taskbar window,
+child handles, bounds and DPI are unchanged. A subsequent successful read
+replaces it; without a compatible snapshot the existing safe fallback remains.
+
+The temporary taskbar trace instrumentation is disabled by default, including
+evaluation of trace arguments. For an investigative build only, define
+`FLUENTTB_AGENT_DIAGNOSTICS` when compiling the taskbar project; trace entries
+then go to the existing `%LOCALAPPDATA%\FluentTB\FluentTB-crash.log` diagnostic
+file. Normal error diagnostics remain enabled without this symbol.
+
 ## Installer license (2026.3.9.0)
 
 The interactive MSI wizard embeds the complete canonical GNU GPL v3 text, identifies this combined application as GPL-3.0-or-later, and retains the original FluentTB MIT notice and component credits. Next remains disabled until the license checkbox is selected. Build-License.ps1 generates the RTF from the release snapshot; WiX uses it through WixUILicenseRtf. Package tests read and decode the actual MSI text and verify the acceptance controls. The Public EXE launches the same MSI wizard. MSIX uses the Windows-managed installer and has no custom MSI license page.

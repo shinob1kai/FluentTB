@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0-windows10.0.22000.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <UseWPF>true</UseWPF>
     <StartupObject>FluentTB.Tests.Program</StartupObject>
@@ -9,5 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="../../src/FluentTB/FluentTB.csproj" />
     <Compile Include="../TaskbarSnapshot.cs" Link="TaskbarSnapshot.cs" />
+    <Compile Include="../../src/FluentTB/Diagnostics/DebugLog.cs" Link="Diagnostics/DebugLog.cs" />
+    <Compile Include="../../src/FluentTB/Diagnostics/TaskbarDiagnostics.cs" Link="Diagnostics/TaskbarDiagnostics.cs" />
+    <Compile Include="../../src/FluentTB.Public/DeferredSettingsSave.cs" Link="DeferredSettingsSave.cs" />
   </ItemGroup>
 <ItemGroup><Compile Include="../../src/Shared/LockKeyNotification.cs" Link="LockKeyNotification.cs" /></ItemGroup></Project>

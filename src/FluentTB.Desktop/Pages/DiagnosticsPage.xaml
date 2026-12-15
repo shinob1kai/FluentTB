@@ -1,0 +1,14 @@
+<Page x:Class="FluentFlyoutWPF.Pages.DiagnosticsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+ <StackPanel Margin="16">
+  <TextBlock Text="{DynamicResource FtbDiagnostics}" FontSize="24" FontWeight="SemiBold"/>
+  <TextBlock Text="{DynamicResource FtbDiagnosticsHelp}" TextWrapping="Wrap" Margin="0,12,0,16"/>
+  <WrapPanel>
+   <ui:Button x:Name="RefreshButton" Content="{DynamicResource FtbRefresh}" Click="Refresh_Click"/>
+   <ui:Button x:Name="RecoveryButton" Content="{DynamicResource FtbRecover}" Click="Recover_Click" Margin="8,0"/>
+   <ui:Button x:Name="ExportButton" Content="{DynamicResource FtbExportReport}" Click="Export_Click" IsEnabled="False"/>
+  </WrapPanel>
+  <TextBox x:Name="Report" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="390" Margin="0,16,0,0"/>
+ </StackPanel>
+ </ScrollViewer>
+</Page>
